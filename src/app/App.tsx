@@ -145,6 +145,7 @@ export default function App() {
   const canManageEvents =
     user?.role !== 'BUYER' &&
     (user?.role === 'ADMIN' || !!user?.permissions?.includes('events'));
+  const restrictedWorkspace = user?.role === 'ACCOUNTS' || user?.role === 'BACKEND_OPERATIONS';
   const isAdmin = !!user && user.role !== 'BUYER',
     now = tick + offset;
   function clearSessionView() {
@@ -167,7 +168,7 @@ export default function App() {
     setAuctions([]);
   }
   const refresh = useCallback(async () => {
-    if (!user) return;
+    if (!user || user.role === 'ACCOUNTS' || user.role === 'BACKEND_OPERATIONS') return;
     const version = ++generation.current;
     setLoading(true);
     try {
@@ -323,6 +324,18 @@ export default function App() {
       if (user?.role === 'BUYER' && buyerPagePath(path) !== path) {
         location.replace('#' + buyerPagePath(path));
         return;
+      }
+      if (user && (user.role === 'ACCOUNTS' || user.role === 'BACKEND_OPERATIONS') && path !== '/profile') {
+        const allowed = operationsForUser(user);
+        const page = allowed.find(([label]) => label === operationFromPath(path))?.[0] || allowed[0]?.[0];
+        if (page) {
+          if (path !== operationPath(page)) location.replace('#' + operationPath(page));
+          setSection('operations');
+          setOperationPage(page);
+          setSelected(null);
+          setDetail(null);
+          return;
+        }
       }
       const match = path.match(
         /^\/events\/(live|upcoming|closed)-auction-details\/([a-f0-9-]+)$/i,
@@ -653,7 +666,7 @@ export default function App() {
       <header className={'site-header ' + (mobileMenu ? 'mobile-open' : '')}>
         <button
           className="brand-button"
-          onClick={() => navigate('auctions')}
+          onClick={() => restrictedWorkspace ? navigate('operations', operationsForUser(user)[0][0]) : navigate('auctions')}
           aria-label="ELVXCHANGE home"
         >
           <Brand />
@@ -668,7 +681,7 @@ export default function App() {
           ☰
         </button>
         <nav id="workspace-navigation" aria-label="Main navigation">
-          <details className="nav-dropdown">
+          {!restrictedWorkspace && <details className="nav-dropdown">
             <summary className={section === 'auctions' ? 'nav-active' : ''}>
               Events <span>⌄</span>
             </summary>
@@ -685,7 +698,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-          </details>
+          </details>}
           {user.role === 'ADMIN' && (
             <details className="nav-dropdown">
               <summary className={section === 'users' ? 'nav-active' : ''}>
@@ -788,7 +801,7 @@ export default function App() {
       <div className="workspace-strip">
         <span>
           INSURANCE AUCTIONS <span className="strip-divider">/</span>{' '}
-          {isAdmin ? 'ADMIN WORKSPACE' : 'BUYER WORKSPACE'}
+          {user.role.replaceAll('_', ' ')} WORKSPACE
         </span>
         <span className={connected ? 'connection' : 'connection offline'}>
           <i />

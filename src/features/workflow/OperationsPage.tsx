@@ -2,7 +2,7 @@ import { scheduleAuction } from '../auctions/schedule-auction';
 import { useState, useEffect } from 'react';
 import { AuctionForm } from '../auctions/AuctionForm';
 import { BlockedPan, LinkImages } from '../users/core';
-import { ReferenceImages } from './workflow';
+import { ReferenceImages, WorkflowHub } from './workflow';
 import { api, Modal, type Auction, type User } from '../../shared/components/shared';
 
 export function OperationsPage({
@@ -18,6 +18,9 @@ export function OperationsPage({
 }) {
   const [notice, setNotice] = useState('');
   const [formKey, setFormKey] = useState(0);
+  if (page === 'Payment MIS' || page === 'RSD & Limits') return (
+    <WorkflowHub user={user} auctions={auctions} onRefresh={onScheduled} tab={page} onTabChange={() => {}} />
+  );
   return (
     <>
       <div className="page-heading">
@@ -32,7 +35,7 @@ export function OperationsPage({
                 : page.startsWith('Import ')
                   ? 'Select a workbook and review the import requirements.'
                   : page === 'Calling Master'
-                    ? 'Assign vehicle categories, regions and sellers to a telecaller.'
+                    ? 'Assign vehicle categories, regions and sellers to an operations user.'
                     : page === 'Activity Logs'
                       ? 'Review workspace activity by operator, action and date.'
                       : 'Manage your insurance auction records.'}
@@ -77,7 +80,7 @@ export function OperationsPage({
       ) : page.startsWith('Import ') ? (
         <ImportPage page={page} />
       ) : (
-        <CatalogPage key={page} page={page} />
+        <CatalogPage key={page} page={page} editable={user.role === 'ADMIN'} />
       )}
     </>
   );
@@ -90,7 +93,7 @@ type CatalogRow = {
   detail: string;
   status: string;
 };
-function CatalogPage({page}: {page:string}) {
+function CatalogPage({page,editable}: {page:string;editable:boolean}) {
   const [rows,setRows]=useState<CatalogRow[]>([]);
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
@@ -128,7 +131,7 @@ function CatalogPage({page}: {page:string}) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button
+            {editable && <button
               className="btn btn-success"
               onClick={() => {
                 setError('');
@@ -142,7 +145,7 @@ function CatalogPage({page}: {page:string}) {
               }}
             >
               + Add {singular}
-            </button>
+            </button>}
           </div>
         </div>
         <div className="table-responsive">
@@ -153,7 +156,7 @@ function CatalogPage({page}: {page:string}) {
                 <th>{page === 'Locations' ? 'State / Region' : 'Code'}</th>
                 <th>{page === 'Sellers' ? 'Email' : 'Description'}</th>
                 <th>Status</th>
-                <th>Action</th>
+                {editable && <th>Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -166,7 +169,7 @@ function CatalogPage({page}: {page:string}) {
                   <td>{row.code || '—'}</td>
                   <td>{row.detail || '—'}</td>
                   <td>{row.status}</td>
-                  <td>
+                  {editable && <td>
                     <button
                       className="btn btn-sm btn-outline-success"
                       onClick={() => {
@@ -176,7 +179,7 @@ function CatalogPage({page}: {page:string}) {
                     >
                       Edit
                     </button>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>
@@ -422,11 +425,11 @@ function CallingMaster() {
   const [busy,setBusy]=useState(false);
   useEffect(()=>{let current=true;api<typeof data>('/operations/callers').then(value=>{if(current)setData(value);}).catch(e=>{if(current)setError(e.message);});return ()=>{current=false;};},[]);
   const {users,locations,sellers,categories}=data;
-  const [telecaller, setTelecaller] = useState('');
+  const [operator, setOperator] = useState('');
   const [drafts, setDrafts] = useState<Record<string, CallingDraft>>({});
   const [notice, setNotice] = useState('');
-  const person = users.find((u) => u.id === telecaller);
-  const selected = drafts[telecaller] || {
+  const person = users.find((u) => u.id === operator);
+  const selected = drafts[operator] || {
     categories: person?.categories || [],
     locations: person?.locations || [],
     sellers: person?.assigned_insurers || [],
@@ -438,7 +441,7 @@ function CallingMaster() {
         <form
           onSubmit={async(e) => {
             e.preventDefault();setBusy(true);setError('');setNotice('');
-            try {await api('/operations/callers/'+telecaller,'PUT',selected);setNotice('Calling assignment saved.');}
+            try {await api('/operations/callers/'+operator,'PUT',selected);setNotice('Calling assignment saved.');}
             catch(e){setError((e as Error).message);}finally{setBusy(false);}
           }}
         >
@@ -452,15 +455,15 @@ function CallingMaster() {
               <select
                 required
                 className="form-select"
-                value={telecaller}
+                value={operator}
                 onChange={(e) => {
-                  setTelecaller(e.target.value);
+                  setOperator(e.target.value);
                   setNotice('');
                 }}
               >
-                <option value="">Select telecaller…</option>
+                <option value="">Select operations user…</option>
                 {users
-                  .filter((u) => u.role === 'TELECALLER')
+                  .filter((u) => u.role === 'BACKEND_OPERATIONS')
                   .map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.name}
@@ -477,7 +480,7 @@ function CallingMaster() {
                 ['sellers', 'Sellers', sellers],
               ] as const
             ).map(([key, label, values]) => (
-              <fieldset key={key} disabled={!telecaller}>
+              <fieldset key={key} disabled={!operator}>
                 <legend>{label}</legend>
                 <div>
                   {[...new Set([...values,...selected[key]])].map((v) => (
@@ -488,7 +491,7 @@ function CallingMaster() {
                         onChange={(e) => {
                           setDrafts({
                             ...drafts,
-                            [telecaller]: {
+                            [operator]: {
                               ...selected,
                               [key]: e.target.checked
                                 ? [...selected[key], v]
@@ -512,7 +515,7 @@ function CallingMaster() {
             </p>
           )}
           <div className="form-actions">
-            <button className="btn btn-success" disabled={!telecaller || busy}>
+            <button className="btn btn-success" disabled={!operator || busy}>
               Save assignment
             </button>
           </div>

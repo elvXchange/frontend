@@ -12,6 +12,8 @@ test('Operations contains exactly the requested pages, each with a restorable UR
   const labels = [
     'Schedule Auctions',
     'Link Images',
+    'Payment MIS',
+    'RSD & Limits',
     'Locations',
     'Sellers',
     'Category',
@@ -49,10 +51,11 @@ test('Operations navigation preserves existing role permissions', () => {
     ['Schedule Auctions', 'Link Images'],
   );
   assert.deepEqual(
-    operationsForUser({ role: 'ZONAL_MANAGER', permissions: ['finance'] }).map(
+    operationsForUser({ role: 'ACCOUNTS', permissions: ['finance'] }).map(
       ([label]) => label,
     ),
-    ['Import RSD', 'Import Adjustments', 'Import Credit Limit'],
+    ['Payment MIS','RSD & Limits','Import RSD', 'Import Adjustments', 'Import Credit Limit'],
   );
+  assert.deepEqual(operationsForUser({ role: 'BACKEND_OPERATIONS', permissions: ['catalog'] }).map(([name]) => name), ['Locations', 'Sellers', 'Category']);
   assert.deepEqual(operationsForUser({ role: 'BUYER' }), []);
 });

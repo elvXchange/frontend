@@ -182,11 +182,8 @@ export function UserForm({
                     <option value="ADMIN">Administrator</option>
                     {[
                       'AUCTION_MANAGER',
-                      'UPLOAD_QC',
-                      'INFO_QC',
-                      'ZONAL_MANAGER',
-                      'SELLER_ADMIN',
-                      'TELECALLER',
+                      'ACCOUNTS',
+                      'BACKEND_OPERATIONS',
                     ].map((role) => (
                       <option value={role} key={role}>
                         {role.replaceAll('_', ' ')}

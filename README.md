@@ -10,7 +10,7 @@ npm.cmd run dev
 ```
 
 Run the backend in a second terminal from `../server` with `npm.cmd run dev`.
-Open http://127.0.0.1:5173. Vite proxies `/api` and `/socket.io` to http://127.0.0.1:3001.
+Open http://127.0.0.1:5173. Vite proxies `/api` and `/socket.io` to http://127.0.0.1:9000.
 
 ```powershell
 npm.cmd run build

@@ -201,6 +201,21 @@ function ResultEditor({
     }
   }
   const lot = data?.lot;
+  if (user.role === 'ACCOUNTS') return (
+    <Modal title="Payment and receipt" onClose={onClose}>
+      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {lot && data ? <>
+        <PaymentEditor id={id} payment={data.payment} staff total={lot.current_bid || 0}
+          onSave={value => run(() => api('/workflow/lots/'+id+'/payment','PUT',value))} busy={busy} />
+        <form onSubmit={e => { e.preventDefault(); void run(() => api('/workflow/lots/'+id+'/receipt','PUT',{receipt_number:receipt, remarks})); }}>
+          <label>Receipt number<input required value={receipt} onChange={e=>setReceipt(e.target.value)} /></label>
+          <label>Remarks<input required minLength={3} value={remarks} onChange={e=>setRemarks(e.target.value)} /></label>
+          <button disabled={busy}>Save receipt</button>
+        </form>
+      </> : !error && <p>Loading payment...</p>}
+    </Modal>
+  );
   return (
     <Modal
       title={

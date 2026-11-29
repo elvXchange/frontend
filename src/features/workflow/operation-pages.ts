@@ -3,9 +3,11 @@ import type { User } from '../../shared/components/shared';
 export const operationPages = [
   ['Schedule Auctions', 'schedule-auctions', 'events'],
   ['Link Images', 'link-images', 'events'],
-  ['Locations', 'locations', 'settings'],
-  ['Sellers', 'sellers', 'settings'],
-  ['Category', 'category', 'settings'],
+  ['Payment MIS', 'payment-mis', 'accounts'],
+  ['RSD & Limits', 'rsd-limits', 'accounts'],
+  ['Locations', 'locations', 'catalog'],
+  ['Sellers', 'sellers', 'catalog'],
+  ['Category', 'category', 'catalog'],
   ['Import RSD', 'import-rsd', 'finance'],
   ['Import Adjustments', 'import-adjustments', 'finance'],
   ['Import Credit Limit', 'import-credit-limit', 'finance'],
@@ -18,7 +20,7 @@ export const operationsForUser = (user: Pick<User, 'role' | 'permissions'>) =>
   operationPages.filter(
     ([, , permission]) =>
       user.role !== 'BUYER' &&
-      (user.role === 'ADMIN' || user.permissions?.includes(permission)),
+      (user.role === 'ADMIN' || (permission === 'accounts' && user.role === 'ACCOUNTS') || user.permissions?.includes(permission)),
   );
 
 export function operationPath(page: string) {

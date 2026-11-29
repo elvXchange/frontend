@@ -14,11 +14,8 @@ export type User = {
     | 'ADMIN'
     | 'BUYER'
     | 'AUCTION_MANAGER'
-    | 'UPLOAD_QC'
-    | 'INFO_QC'
-    | 'ZONAL_MANAGER'
-    | 'SELLER_ADMIN'
-    | 'TELECALLER';
+    | 'ACCOUNTS'
+    | 'BACKEND_OPERATIONS';
   assigned_insurers?: string[];
   permissions?: string[];
   status: string;
