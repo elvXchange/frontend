@@ -1,4 +1,11 @@
-import React, { useId, useEffect, useRef } from 'react';
+import React, {
+  useId,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { finishDialogClose } from './modal-motion';
 export type User = {
   id: string;
   name: string;
@@ -188,25 +195,94 @@ export function Modal({
   onClose,
   children,
   className,
+  slideRight = false,
+  dismissOnBackdrop = false,
+  closing = false,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  slideRight?: boolean;
+  dismissOnBackdrop?: boolean;
+  closing?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     titleId = useId();
+  const [dismissed, setDismissed] = useState(false);
+  const isClosing = closing || dismissed;
+  const closeCallback = useRef(onClose);
+  const startedOutside = useRef(false);
+  useLayoutEffect(() => {
+    closeCallback.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+  useLayoutEffect(() => {
+    if (isClosing && ref.current) {
+      const dialog = ref.current;
+      // Reverse from the current position even when opening was interrupted.
+      dialog.style.setProperty(
+        '--modal-exit-transform',
+        getComputedStyle(dialog).transform,
+      );
+      dialog.style.setProperty(
+        '--modal-exit-opacity',
+        getComputedStyle(dialog, '::backdrop').opacity,
+      );
+      dialog.dataset.closing = 'true';
+      return finishDialogClose(dialog, () => closeCallback.current());
+    }
+  }, [isClosing]);
+  function requestClose() {
+    if (isClosing) return;
+    if (slideRight) setDismissed(true);
+    else onClose();
+  }
+  function outside(e: React.PointerEvent | React.MouseEvent) {
+    const rect = ref.current!.getBoundingClientRect();
+    return (
+      e.target === ref.current &&
+      (e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom)
+    );
+  }
   return (
     <dialog
       ref={ref}
-      className={className}
+      className={[className, slideRight && 'modal-slide-right']
+        .filter(Boolean)
+        .join(' ')}
+      onSubmitCapture={(e) => {
+        if (isClosing) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onClickCapture={(e) => {
+        if (isClosing) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestClose();
+      }}
+      onPointerDown={(e) => {
+        startedOutside.current = e.button === 0 && outside(e);
+      }}
+      onPointerCancel={() => {
+        startedOutside.current = false;
+      }}
+      onClick={(e) => {
+        if (dismissOnBackdrop && startedOutside.current && outside(e))
+          requestClose();
+        startedOutside.current = false;
       }}
     >
       <div className="modal-heading">
@@ -214,7 +290,8 @@ export function Modal({
         <button
           className="btn btn-light"
           type="button"
-          onClick={onClose}
+          onClick={requestClose}
+          disabled={isClosing}
           aria-label="Close dialog"
         >
           ✕

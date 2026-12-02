@@ -100,7 +100,6 @@ const demoStateContacts = [
 ];
 
 export function Login({ onLogin }: { onLogin: (user: User) => void }) {
-  const [showPassword, setShowPassword] = useState(false);
   const [register, setRegister] = useState(false),
     [help, setHelp] = useState(false),
     [email, setEmail] = useState(''),
@@ -165,7 +164,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
               </Field>
               <Field label="Password">
                 <AuthInput
-                  type={showPassword ? 'text' : 'password'}
+                  type="password" revealable
                   className="form-control"
                   required
                   maxLength={128}
@@ -174,7 +173,6 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </Field>
-              <button type="button" className="btn btn-link btn-sm" aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide password' : 'Show password'}</button>
               <div className="login-action-row">
                 <button className="btn btn-success" disabled={busy}>
                   {busy ? 'Signing in…' : 'Sign in'}

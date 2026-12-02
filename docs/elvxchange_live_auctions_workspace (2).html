@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELVXCHANGE — [DEMO FULL 2026-11-29] LIVE 3W - Lucknow | Bidding Room</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter for crisp architectural UI, JetBrains Mono for tabular numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              forest: '#0E3B2E',
+              forestHover: '#144D3D',
+              emerald: '#1F8E61',
+              emeraldBright: '#28B479',
+              sageTint: '#EDF4F0',
+              sageBorder: '#D2E3DA',
+              canvas: '#F7F9F8',
+              subbar: '#F4F7F5',
+              hairline: '#E2EAE5',
+              rowDivider: '#EDF2EF',
+              rowHover: '#F4F8F6',
+              ink: '#0F241D',
+              muted: '#5C6F67',
+              subtle: '#7D9189',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base luxury-minimalist styling: zero heavy shadows, zero gradients, 1px hairline discipline */
+    body {
+      background-color: #F7F9F8;
+      color: #0F241D;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle pulse for live indicator dots */
+    @keyframes pulse-emerald {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .animate-live-dot {
+      animation: pulse-emerald 2.2s ease-in-out infinite;
+    }
+
+    /* Smooth spin for sync button */
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-refresh {
+      animation: spin-once 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Slide-over drawer & modal transitions */
+    .overlay-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .slide-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Custom clean select chevron */
+    select.minimal-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%235C6F67' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 13px;
+    }
+
+    /* Hide scrollbar on horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F7F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8D6CF;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9FB5AB;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#EDF4F0] selection:text-[#0E3B2E]">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP NAVIGATION BAR (#0E3B2E Deep Forest Green)                     -->
+  <!-- ===================================================================== -->
+  <header class="bg-brand-forest text-white sticky top-0 z-30 border-b border-[#174E3E]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+
+      <!-- Left: ELVXCHANGE Wordmark & Events Navigation -->
+      <div class="flex items-center gap-6 sm:gap-10">
+        <a
+          href="#"
+          onclick="switchPage('room'); return false;"
+          class="flex items-center tracking-tight select-none group focus:outline-none"
+          aria-label="ELVXCHANGE Home"
+        >
+          <span class="font-bold text-[19px] sm:text-[21px] tracking-[0.04em] text-white">ELV</span>
+          <span class="font-extrabold text-[22px] sm:text-[24px] text-brand-emeraldBright mx-[0.5px] leading-none transition-transform duration-200 group-hover:scale-105">X</span>
+          <span class="font-bold text-[19px] sm:text-[21px] tracking-[0.04em] text-white">CHANGE</span>
+        </a>
+
+        <!-- Events Dropdown -->
+        <div class="relative" id="eventsMenuContainer">
+          <button
+            type="button"
+            onclick="toggleDropdown('eventsDropdown')"
+            class="relative h-16 px-2 flex items-center gap-1.5 text-[13.5px] font-medium text-white/95 hover:text-white transition-colors focus:outline-none"
+          >
+            <span>Events</span>
+            <svg class="w-3.5 h-3.5 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-emeraldBright"></span>
+          </button>
+
+          <div id="eventsDropdown" class="hidden absolute left-0 mt-1 w-64 bg-white border border-brand-hairline rounded-md py-1.5 text-brand-ink z-40">
+            <div class="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-subtle">
+              Workspace Navigation
+            </div>
+            <button
+              type="button"
+              onclick="closeDropdowns(); switchPage('room');"
+              class="w-full px-3.5 py-2 text-left text-[13px] font-medium bg-brand-sageTint/75 text-brand-forest flex items-center justify-between"
+            >
+              <span class="truncate pr-2">LIVE 3W - Lucknow</span>
+              <span class="text-[10.5px] font-mono font-semibold text-brand-emerald bg-white px-1.5 py-0.5 rounded border border-brand-sageBorder shrink-0">ROOM</span>
+            </button>
+            <button
+              type="button"
+              onclick="closeDropdowns(); switchPage('auctions');"
+              class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover flex items-center justify-between transition-colors"
+            >
+              <span>All Live Auctions</span>
+              <span class="text-[11px] font-mono text-brand-muted">7</span>
+            </button>
+            <div class="my-1 border-t border-brand-hairline"></div>
+            <button
+              type="button"
+              onclick="closeDropdowns(); switchPage('room'); setQuickFilter('my-bids');"
+              class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover flex items-center justify-between transition-colors"
+            >
+              <span>My Active Bids</span>
+              <span id="menuMyBidsCount" class="text-[11px] font-mono font-semibold text-brand-emerald">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Circular User Badge ('L'), Profile Dropdown ('leo') & Live IST Server Clock -->
+      <div class="flex items-center gap-4 sm:gap-7">
+        <div class="relative" id="profileMenuContainer">
+          <button
+            type="button"
+            onclick="toggleDropdown('profileDropdown')"
+            class="flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-white/5 transition-colors focus:outline-none text-left"
+          >
+            <span class="w-8 h-8 rounded-full bg-[#DCE9E2] text-brand-forest font-semibold text-[13px] flex items-center justify-center shrink-0">
+              L
+            </span>
+            <div class="hidden sm:block leading-tight">
+              <div class="flex items-center gap-1 text-[13px] font-medium text-white">
+                <span>Profile</span>
+                <svg class="w-3 h-3 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <div class="text-[11.5px] text-white/65 font-normal">leo</div>
+            </div>
+          </button>
+
+          <div id="profileDropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white border border-brand-hairline rounded-md py-1.5 text-brand-ink z-40">
+            <div class="px-3.5 py-2 border-b border-brand-hairline">
+              <p class="text-[13px] font-semibold text-brand-ink">Leo · Buyer Account</p>
+              <p class="text-[11px] text-brand-muted">Verified Insurance Bidder</p>
+            </div>
+            <div class="px-3.5 py-2 bg-brand-canvas/70 border-b border-brand-hairline flex items-center justify-between text-[12px]">
+              <span class="text-brand-muted">Available Limit</span>
+              <span id="profileLimitPreview" class="font-mono font-semibold text-brand-forest tabular-nums">₹92,49,500.00</span>
+            </div>
+            <button
+              type="button"
+              onclick="closeDropdowns(); openTermsModal();"
+              class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover transition-colors"
+            >
+              Auction Terms &amp; Conditions
+            </button>
+            <button
+              type="button"
+              onclick="closeDropdowns(); showToast('Participation limits verified for [DEMO] Workspace Insurance 3W');"
+              class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover transition-colors"
+            >
+              Verify EMD &amp; Limits
+            </button>
+          </div>
+        </div>
+
+        <div class="h-7 w-[1px] bg-white/15 hidden sm:block"></div>
+
+        <!-- Live Server Clock (IST starting at 17:22:36) -->
+        <div class="text-right leading-tight select-none">
+          <div class="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60">
+            SERVER TIME - IST
+          </div>
+          <div id="serverClock" class="font-mono text-[14px] sm:text-[15px] font-semibold text-white tabular-nums tracking-tight mt-0.5">
+            17:22:36
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SUB-HEADER BREADCRUMB STRIP (#F7F9F8 with 1px bottom border)       -->
+  <!-- ===================================================================== -->
+  <div class="bg-brand-canvas border-b border-brand-hairline">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-10 flex items-center justify-between gap-4 text-[11px]">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-medium uppercase tracking-[0.08em] text-brand-muted truncate">
+        <button type="button" onclick="switchPage('auctions')" class="hover:text-brand-ink transition-colors uppercase">
+          INSURANCE AUCTIONS
+        </button>
+        <span class="text-brand-subtle">/</span>
+        <span id="breadcrumbCurrent" class="text-brand-ink font-semibold">BUYER WORKSPACE</span>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-hairline text-[11px] font-medium text-brand-emerald">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright animate-live-dot"></span>
+          <span>Live updates connected</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW A: AUCTION BIDDING ROOM (Primary Screen after clicking 'Enter')  -->
+  <!-- ===================================================================== -->
+  <main id="auctionRoomView" class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- TOP ACTION ROW: '← Back to auctions' + 'DEMO DATA' pill + 'Terms & conditions' -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="switchPage('auctions')"
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white border border-brand-hairline text-[12.5px] font-medium text-brand-forest hover:bg-brand-sageTint hover:border-brand-sageBorder transition-colors"
+      >
+        <span>←</span>
+        <span>Back to auctions</span>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Dismissible DEMO DATA Status Pill -->
+        <div
+          id="demoDataPill"
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[11.5px] font-medium text-brand-forest"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+          <span>DEMO DATA · Auto-detected</span>
+          <button
+            type="button"
+            onclick="dismissDemoPill()"
+            aria-label="Dismiss demo notice"
+            class="ml-0.5 text-brand-muted hover:text-brand-ink leading-none focus:outline-none"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Terms & Conditions Modal Trigger -->
+        <button
+          type="button"
+          onclick="openTermsModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-brand-hairline text-[12px] font-medium text-brand-muted hover:text-brand-ink hover:border-brand-sageBorder transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 text-brand-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Terms &amp; conditions</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- HERO AUCTION BANNER CARD + INTEGRATED PARTICIPATION LIMITS STRIP -->
+    <section class="bg-white border border-brand-hairline rounded-lg overflow-hidden relative">
+      <!-- Refined 3px Forest-Emerald Top Architectural Accent -->
+      <div class="h-[3px] w-full bg-brand-forest"></div>
+
+      <!-- Upper Auction Details Header -->
+      <div class="p-5 sm:p-7 border-b border-brand-hairline">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="space-y-2">
+            <!-- Eyebrow + LIVE Badge -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.11em] text-brand-muted">
+                INSURANCE / AUCTION DETAILS
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[11px] font-semibold tracking-[0.04em] text-brand-emerald">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright animate-live-dot"></span>
+                <span>LIVE</span>
+              </span>
+            </div>
+
+            <!-- Main Auction Title -->
+            <h1 id="roomAuctionTitle" class="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-brand-ink leading-tight">
+              [DEMO FULL 2026-11-29] LIVE 3W - Lucknow
+            </h1>
+
+            <!-- One-Click Copyable Auction ID -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onclick="copyAuctionId()"
+                title="Click to copy Auction ID"
+                class="group inline-flex items-center gap-2 px-2.5 py-1 rounded bg-brand-canvas border border-brand-hairline hover:border-brand-sageBorder text-[11.5px] font-mono text-brand-muted hover:text-brand-ink transition-colors"
+              >
+                <span class="text-brand-subtle select-none">Auction ID:</span>
+                <span id="auctionIdText" class="text-brand-ink font-medium">019ad206-b3ae-7168-b4d6-f6196452611c</span>
+                <svg class="w-3.5 h-3.5 text-brand-subtle group-hover:text-brand-emerald transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Event Master Countdown -->
+          <div class="lg:text-right bg-brand-canvas border border-brand-hairline rounded-md px-4 py-3 shrink-0">
+            <div class="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-brand-muted">
+              EVENT CLOSING COUNTDOWN
+            </div>
+            <div class="font-mono text-[20px] sm:text-[22px] font-semibold text-brand-emerald tabular-nums mt-0.5" data-room-countdown>
+              2d 03:03:14
+            </div>
+            <div class="text-[11.5px] font-mono text-brand-muted mt-0.5 tabular-nums">
+              Ends 2 Dec 2026, 8:25 pm IST
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Inline Metadata Strip -->
+        <div class="mt-5 pt-4 border-t border-brand-rowDivider flex flex-wrap items-center gap-x-7 gap-y-2.5 text-[13px]">
+          <div class="flex items-center gap-1.5">
+            <span class="text-brand-muted">Seller:</span>
+            <span id="roomSellerName" class="font-semibold text-brand-ink">[DEMO] Workspace Insurance 3W</span>
+          </div>
+          <span class="hidden sm:inline text-brand-hairline">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-brand-muted">Vehicle Category:</span>
+            <span id="roomCategoryName" class="px-2 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-[11.5px] font-semibold text-brand-forest">3W</span>
+          </div>
+          <span class="hidden sm:inline text-brand-hairline">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-brand-muted">Base / Reserve Price:</span>
+            <span class="text-brand-ink">Reserve: <strong class="font-semibold text-brand-emerald">Yes</strong></span>
+          </div>
+          <span class="hidden sm:inline text-brand-hairline">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-brand-muted">Event Location:</span>
+            <span id="roomLocationName" class="font-semibold text-brand-ink">Lucknow</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrated Insurance Participation Limits Strip -->
+      <div class="px-5 sm:px-7 py-4 bg-[#FAFDFB]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="text-[12.5px] font-semibold text-brand-ink">
+              [DEMO] Workspace Insurance 3W — Insurance participation limits
+            </div>
+            <p class="text-[11.5px] text-brand-muted mt-0.5">
+              Limits checked against the active insurance event and final bid info.
+            </p>
+          </div>
+
+          <!-- Three Crisp Architectural Stat Blocks -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
+            <div class="bg-white border border-brand-hairline rounded-md px-4 py-2.5 min-w-[168px]">
+              <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+                AVAILABLE LIMIT
+              </div>
+              <div id="statAvailableLimit" class="font-mono text-[15.5px] font-semibold text-brand-ink tabular-nums mt-0.5">
+                ₹92,49,500.00
+              </div>
+            </div>
+
+            <div class="bg-white border border-brand-hairline rounded-md px-4 py-2.5 min-w-[140px]">
+              <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+                AVAILABLE VEHICLES
+              </div>
+              <div id="statAvailableVehicles" class="font-mono text-[15.5px] font-semibold text-brand-ink tabular-nums mt-0.5">
+                85
+              </div>
+            </div>
+
+            <div class="bg-white border border-brand-hairline rounded-md px-4 py-2.5 min-w-[168px]">
+              <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+                AVAILABLE BID
+              </div>
+              <div id="statAvailableBid" class="font-mono text-[15.5px] font-semibold text-brand-emerald tabular-nums mt-0.5">
+                ₹5,85,000.00
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. STREAMLINED VEHICLE LOTS WORKSPACE CARD                          -->
+    <!-- =================================================================== -->
+    <section class="bg-white border border-brand-hairline rounded-lg overflow-hidden">
+
+      <!-- STATUS TABS WITH LIVE ITEM COUNTS -->
+      <div class="px-4 sm:px-6 border-b border-brand-hairline flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-6" role="tablist" aria-label="Vehicle lot status tabs">
+          <button
+            type="button"
+            onclick="selectStatusTab('open')"
+            id="tab-open"
+            class="relative py-3.5 text-[13.5px] font-semibold text-brand-forest flex items-center gap-2 whitespace-nowrap focus:outline-none"
+          >
+            <span>Open Vehicles</span>
+            <span id="count-open" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-brand-forest text-white tabular-nums">
+              8
+            </span>
+            <span id="indicator-open" class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-forest"></span>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectStatusTab('closed-bids')"
+            id="tab-closed-bids"
+            class="relative py-3.5 text-[13.5px] font-medium text-brand-muted hover:text-brand-ink flex items-center gap-2 whitespace-nowrap transition-colors focus:outline-none"
+          >
+            <span>Closed With Bids</span>
+            <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-brand-canvas border border-brand-hairline text-brand-muted tabular-nums">
+              0
+            </span>
+            <span id="indicator-closed-bids" class="hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-forest"></span>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectStatusTab('closed-no-bids')"
+            id="tab-closed-no-bids"
+            class="relative py-3.5 text-[13.5px] font-medium text-brand-muted hover:text-brand-ink flex items-center gap-2 whitespace-nowrap transition-colors focus:outline-none"
+          >
+            <span>Closed Without Bids</span>
+            <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-brand-canvas border border-brand-hairline text-brand-muted tabular-nums">
+              0
+            </span>
+            <span id="indicator-closed-no-bids" class="hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-forest"></span>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectStatusTab('cancelled')"
+            id="tab-cancelled"
+            class="relative py-3.5 text-[13.5px] font-medium text-brand-muted hover:text-brand-ink flex items-center gap-2 whitespace-nowrap transition-colors focus:outline-none"
+          >
+            <span>Cancelled Vehicles</span>
+            <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-brand-canvas border border-brand-hairline text-brand-muted tabular-nums">
+              0
+            </span>
+            <span id="indicator-cancelled" class="hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-forest"></span>
+          </button>
+        </div>
+
+        <!-- Subtle Sync Action -->
+        <button
+          type="button"
+          onclick="triggerSyncLots()"
+          title="Sync latest lot prices"
+          class="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium text-brand-muted hover:text-brand-forest py-1.5 px-2.5 rounded hover:bg-brand-canvas transition-colors shrink-0"
+        >
+          <svg id="syncLotsIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Sync</span>
+        </button>
+      </div>
+
+      <!-- UNIFIED CONTROL & FILTER BAR -->
+      <div class="px-4 sm:px-6 py-3.5 bg-[#FAFDFB] border-b border-brand-hairline space-y-3">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          
+          <!-- Left: Segmented Quick Pills + 'View all images' Gallery Trigger -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="quickFilterPills" class="inline-flex items-center bg-white border border-brand-hairline rounded-md p-0.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <button
+              type="button"
+              onclick="openGalleryModal()"
+              class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md bg-white border border-brand-hairline text-[12.5px] font-medium text-brand-forest hover:bg-brand-sageTint hover:border-brand-sageBorder transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 text-brand-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>View all images</span>
+            </button>
+          </div>
+
+          <!-- Right: Search Input ('/'), Sort By, All Filters Drawer Toggle & Reset -->
+          <div class="flex flex-wrap items-center gap-2">
+            
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:flex-initial sm:w-64">
+              <svg class="w-3.5 h-3.5 text-brand-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="lotSearchInput"
+                type="text"
+                placeholder="Search vehicle, registration or lot..."
+                oninput="handleLotFilterChange()"
+                class="w-full h-[34px] pl-8 pr-11 bg-white border border-brand-hairline rounded-md text-[12.5px] text-brand-ink placeholder:text-brand-subtle focus:outline-none focus:border-brand-emerald transition-colors"
+              />
+              <button
+                id="lotClearSearchBtn"
+                type="button"
+                onclick="clearLotSearch()"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[10.5px] text-brand-muted hover:text-brand-ink px-1.5 py-0.5 rounded bg-brand-canvas"
+              >
+                Esc
+              </button>
+              <kbd id="lotSearchShortcut" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10.5px] font-mono text-brand-subtle bg-brand-canvas border border-brand-hairline rounded pointer-events-none">
+                /
+              </kbd>
+            </div>
+
+            <!-- Sort By Selector -->
+            <div class="relative">
+              <label for="lotSortSelect" class="sr-only">Sort by</label>
+              <select
+                id="lotSortSelect"
+                onchange="handleLotFilterChange()"
+                class="minimal-select h-[34px] pl-3 pr-8 bg-white border border-brand-hairline rounded-md text-[12.5px] font-medium text-brand-ink focus:outline-none focus:border-brand-emerald cursor-pointer transition-colors"
+              >
+                <option value="lot-order">Sort: Lot Order</option>
+                <option value="lowest-up">Sort: Lowest UP Price</option>
+                <option value="highest-bid">Sort: Highest Current Bid</option>
+                <option value="ending-soonest">Sort: Ending Soonest</option>
+              </select>
+            </div>
+
+            <!-- All Filters Collapsible Drawer Toggle -->
+            <button
+              id="toggleAdvancedFiltersBtn"
+              type="button"
+              onclick="toggleAdvancedFilters()"
+              class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md bg-white border border-brand-hairline text-[12.5px] font-medium text-brand-ink hover:border-brand-sageBorder transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 text-brand-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>All Filters</span>
+              <span id="activeFilterDot" class="hidden w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+            </button>
+
+            <!-- Reset Action (Shown when filters are active) -->
+            <button
+              id="resetLotFiltersBtn"
+              type="button"
+              onclick="resetLotFilters()"
+              class="hidden h-[34px] px-2.5 rounded-md text-[12.5px] font-medium text-brand-emerald hover:bg-brand-sageTint transition-colors items-center gap-1"
+            >
+              <span>✕</span>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE ADVANCED FILTERS PANEL (Fuel Type & RC Status) -->
+        <div id="advancedFiltersDrawer" class="hidden pt-3 border-t border-brand-hairline flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-4 text-[12.5px]">
+            <!-- Fuel Type Filter -->
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-brand-muted">Fuel Type:</span>
+              <div class="inline-flex items-center gap-1" id="fuelFilterGroup">
+                <button type="button" onclick="setFuelFilter('All')" data-fuel="All" class="fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-brand-forest text-white">All</button>
+                <button type="button" onclick="setFuelFilter('Diesel')" data-fuel="Diesel" class="fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink">Diesel</button>
+                <button type="button" onclick="setFuelFilter('CNG')" data-fuel="CNG" class="fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink">CNG</button>
+                <button type="button" onclick="setFuelFilter('Electric')" data-fuel="Electric" class="fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink">Electric</button>
+              </div>
+            </div>
+
+            <!-- RC Status Filter -->
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-brand-muted">RC / DOC:</span>
+              <div class="inline-flex items-center gap-1" id="rcFilterGroup">
+                <button type="button" onclick="setRcFilter('All')" data-rc="All" class="rc-btn px-2.5 py-1 rounded text-[12px] font-medium bg-brand-forest text-white">All</button>
+                <button type="button" onclick="setRcFilter('RC')" data-rc="RC" class="rc-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink">RC Available</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[12px] text-brand-muted tabular-nums">
+            Showing <strong id="drawerMatchCount" class="font-semibold text-brand-ink">8</strong> matching vehicles
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- HIGH-LEGIBILITY VEHICLE LOT TABLE (All 8 Lots)                    -->
+      <!-- ================================================================= -->
+      <div id="lotsTableContainer" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[980px]">
+          <thead>
+            <tr class="bg-[#F9FBFA] border-b border-brand-hairline text-[10.5px] font-semibold uppercase tracking-[0.08em] text-brand-muted select-none">
+              <th class="py-3.5 pl-6 pr-3 w-[132px]">IMAGE</th>
+              <th class="py-3.5 px-4">VEHICLE DETAILS</th>
+              <th class="py-3.5 px-4">START / END TIME (IST)</th>
+              <th class="py-3.5 px-4">UP PRICE / INCREMENT</th>
+              <th class="py-3.5 px-4">CURRENT PRICE / STATUS</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="vehicleLotsBody" class="divide-y divide-brand-rowDivider text-[13px]">
+            <!-- Rows injected dynamically via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE FOR FILTERED / CLOSED TABS -->
+      <div id="lotsEmptyState" class="hidden py-16 px-4 text-center">
+        <div class="w-11 h-11 rounded-full bg-brand-sageTint border border-brand-sageBorder text-brand-emerald flex items-center justify-center mx-auto mb-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h3 id="lotsEmptyTitle" class="text-[15px] font-semibold text-brand-ink">No vehicles in this view</h3>
+        <p id="lotsEmptyDesc" class="text-[13px] text-brand-muted mt-1 max-w-md mx-auto">
+          There are currently no vehicle lots matching your selected tab or filter criteria.
+        </p>
+        <button
+          type="button"
+          onclick="resetLotFilters()"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-forest text-white text-[12.5px] font-medium hover:bg-brand-forestHover transition-colors"
+        >
+          Reset to Open Vehicles
+        </button>
+      </div>
+
+      <!-- PAGINATION FOOTER ('Rows: 25', 'Showing 1–8 of 8 vehicles', '< 1 >') -->
+      <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-brand-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-brand-muted">
+        <div class="flex items-center gap-2">
+          <span>Rows</span>
+          <select
+            id="lotRowsPerPage"
+            onchange="showToast('Table rows per page set to ' + this.value)"
+            class="minimal-select h-8 pl-2.5 pr-7 bg-white border border-brand-hairline rounded text-[12.5px] font-medium text-brand-ink focus:outline-none focus:border-brand-emerald cursor-pointer"
+          >
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+
+        <div id="lotsPaginationSummary" class="tabular-nums text-brand-muted">
+          Showing 1–8 of 8 vehicles
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled
+            aria-label="Previous page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-hairline bg-[#FAFDFB] text-brand-subtle cursor-not-allowed"
+          >
+            &lt;
+          </button>
+          <button
+            type="button"
+            aria-current="page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-sageBorder bg-brand-sageTint text-brand-forest font-semibold tabular-nums"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            disabled
+            aria-label="Next page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-hairline bg-[#FAFDFB] text-brand-subtle cursor-not-allowed"
+          >
+            &gt;
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW B: LIVE AUCTIONS OVERVIEW LIST (Toggled via '← Back to auctions') -->
+  <!-- ===================================================================== -->
+  <main id="auctionsOverviewView" class="hidden flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-8 py-7 sm:py-9 space-y-6">
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-emerald mb-1.5">
+          YOUR AUCTION WORKSPACE
+        </p>
+        <div class="flex items-center gap-3">
+          <h1 class="text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-brand-ink leading-tight">
+            Live Auctions
+          </h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-brand-emerald text-[12px] font-medium tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+            <span>7 Active</span>
+          </span>
+        </div>
+        <p class="text-[13.5px] text-brand-muted mt-1.5">
+          Select a live insurance auction event to enter the bidding room.
+        </p>
+      </div>
+    </section>
+
+    <div class="bg-white border border-brand-hairline rounded-lg overflow-hidden">
+      <div class="px-6 py-3.5 border-b border-brand-hairline flex items-center justify-between bg-[#FAFDFB]">
+        <div class="flex items-center gap-2 text-[13.5px] font-semibold text-brand-forest">
+          <span>Insurance Events</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-brand-emerald">7</span>
+        </div>
+        <span class="text-[12px] text-brand-muted">Click Enter to launch bidding room</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-[#F9FBFA] border-b border-brand-hairline text-[10.5px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+              <th class="py-3.5 pl-6 pr-4">EVENT / CUG</th>
+              <th class="py-3.5 px-4">CATEGORY</th>
+              <th class="py-3.5 px-4">LOCATION</th>
+              <th class="py-3.5 px-4">CLOSING TIME (IST)</th>
+              <th class="py-3.5 px-4">INVENTORY</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="overviewAuctionsBody" class="divide-y divide-brand-rowDivider text-[13.5px]">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BRAND FOOTER                                                          -->
+  <!-- ===================================================================== -->
+  <footer class="mt-auto border-t border-brand-hairline bg-brand-subbar">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px]">
+      <div class="flex items-center tracking-tight select-none opacity-85">
+        <span class="font-bold text-[14px] tracking-[0.04em] text-brand-forest">ELV</span>
+        <span class="font-extrabold text-[15px] text-brand-emerald mx-[0.5px]">X</span>
+        <span class="font-bold text-[14px] tracking-[0.04em] text-brand-forest">CHANGE</span>
+      </div>
+
+      <div class="text-[11px] font-medium uppercase tracking-[0.18em] text-brand-muted text-center">
+        RETHINK <span class="mx-2 text-brand-subtle">/</span> REVALUE <span class="mx-2 text-brand-subtle">/</span> REUSE
+      </div>
+
+      <div class="text-brand-muted">
+        All displayed auction times are IST.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- QUICK BID SLIDE-OVER DRAWER ('Bid Now' CTA)                           -->
+  <!-- ===================================================================== -->
+  <div id="quickBidOverlay" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="quickBidTitle">
+    <div id="quickBidBackdrop" onclick="closeQuickBidDrawer()" class="overlay-backdrop fixed inset-0 bg-[#0E3B2E]/25 opacity-0"></div>
+    
+    <aside id="quickBidPanel" class="slide-panel fixed top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-brand-hairline flex flex-col translate-x-full">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-brand-hairline bg-[#FAFDFB] flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="qbItemBadge" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-brand-forest">
+              ITEM 001
+            </span>
+            <span id="qbEventRef" class="font-mono text-[11px] text-brand-muted">
+              Event: 793 - 107
+            </span>
+          </div>
+          <h2 id="quickBidTitle" class="text-[17px] font-semibold text-brand-ink">
+            Bajaj RE Demo variant
+          </h2>
+          <p id="qbRegNumber" class="font-mono text-[12px] text-brand-muted mt-0.5">
+            DEMO-20261129-LIVE-3W-1
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeQuickBidDrawer()"
+          aria-label="Close quick bid"
+          class="w-8 h-8 rounded-md border border-brand-hairline bg-white text-brand-muted hover:text-brand-ink flex items-center justify-center transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- Current Status Summary Box -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-md bg-brand-canvas border border-brand-hairline">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+              UP PRICE (BASE)
+            </div>
+            <div id="qbUpPrice" class="font-mono text-[15px] font-semibold text-brand-ink tabular-nums mt-1">
+              ₹40,000.00
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-brand-sageTint/75 border border-brand-sageBorder">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+              CURRENT HIGHEST BID
+            </div>
+            <div id="qbCurrentPrice" class="font-mono text-[15px] font-semibold text-brand-emerald tabular-nums mt-1">
+              ₹41,000.00
+            </div>
+          </div>
+        </div>
+
+        <!-- Bid Input Field -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="bidAmountInput" class="text-[12px] font-semibold text-brand-ink">
+              Your Bid Amount (INR)
+            </label>
+            <span id="qbMinValidLabel" class="font-mono text-[11px] text-brand-emerald font-medium tabular-nums">
+              Min valid: ₹42,000.00
+            </span>
+          </div>
+
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-[16px] font-semibold text-brand-muted">₹</span>
+            <input
+              id="bidAmountInput"
+              type="number"
+              step="1000"
+              oninput="updateBidPreviewCalculations()"
+              class="w-full h-12 pl-8 pr-4 bg-white border border-brand-hairline focus:border-brand-forest rounded-md font-mono text-[18px] font-semibold text-brand-ink tabular-nums focus:outline-none transition-colors"
+            />
+          </div>
+
+          <p id="qbValidationMsg" class="hidden text-[11.5px] text-red-700 font-medium"></p>
+
+          <!-- Quick Increment Pills -->
+          <div class="pt-1 flex items-center gap-2">
+            <span class="text-[11px] text-brand-muted mr-1">Quick add:</span>
+            <button
+              type="button"
+              onclick="incrementQuickBid(1000)"
+              class="px-3 py-1.5 rounded-md bg-white border border-brand-hairline hover:border-brand-forest hover:bg-brand-sageTint font-mono text-[12px] font-semibold text-brand-forest transition-colors"
+            >
+              +₹1,000
+            </button>
+            <button
+              type="button"
+              onclick="incrementQuickBid(2000)"
+              class="px-3 py-1.5 rounded-md bg-white border border-brand-hairline hover:border-brand-forest hover:bg-brand-sageTint font-mono text-[12px] font-semibold text-brand-forest transition-colors"
+            >
+              +₹2,000
+            </button>
+            <button
+              type="button"
+              onclick="incrementQuickBid(5000)"
+              class="px-3 py-1.5 rounded-md bg-white border border-brand-hairline hover:border-brand-forest hover:bg-brand-sageTint font-mono text-[12px] font-semibold text-brand-forest transition-colors"
+            >
+              +₹5,000
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Remaining Participation Limit Preview -->
+        <div class="border border-brand-hairline rounded-md divide-y divide-brand-rowDivider text-[12.5px]">
+          <div class="px-4 py-2.5 flex items-center justify-between bg-brand-canvas/60">
+            <span class="text-brand-muted">Bid Increment Step</span>
+            <span id="qbIncrementStep" class="font-mono font-medium text-brand-ink tabular-nums">₹1,000.00</span>
+          </div>
+          <div class="px-4 py-2.5 flex items-center justify-between">
+            <span class="text-brand-muted">Current Available Limit</span>
+            <span id="qbCurrentLimit" class="font-mono font-medium text-brand-ink tabular-nums">₹92,49,500.00</span>
+          </div>
+          <div class="px-4 py-2.5 flex items-center justify-between bg-brand-sageTint/40">
+            <span class="font-medium text-brand-ink">Remaining Limit After Bid</span>
+            <span id="qbRemainingLimitAfter" class="font-mono font-semibold text-brand-emerald tabular-nums">₹92,07,500.00</span>
+          </div>
+        </div>
+
+        <!-- Vehicle Quick Spec Summary -->
+        <div class="p-3.5 rounded-md border border-brand-hairline bg-white text-[12px] text-brand-muted space-y-1">
+          <div class="flex justify-between">
+            <span>Mfg Year / Fuel:</span>
+            <span id="qbSpecLine1" class="font-medium text-brand-ink">2020 · Diesel</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Document / Yard:</span>
+            <span id="qbSpecLine2" class="font-medium text-brand-ink">RC · Demo Lucknow yard</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Time Remaining:</span>
+            <span class="font-mono font-medium text-brand-emerald tabular-nums" data-room-countdown>2d 03:03:14</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-brand-hairline bg-[#FAFDFB] flex items-center gap-3">
+        <button
+          type="button"
+          onclick="closeQuickBidDrawer()"
+          class="h-10 px-4 rounded-md border border-brand-hairline bg-white text-[13px] font-medium text-brand-muted hover:text-brand-ink transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmBidBtn"
+          type="button"
+          onclick="submitQuickBid()"
+          class="flex-1 h-10 px-5 rounded-md bg-brand-forest hover:bg-brand-forestHover text-white text-[13.5px] font-semibold transition-colors flex items-center justify-center gap-2"
+        >
+          <span>Confirm &amp; Place Bid</span>
+          <span>→</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VEHICLE INSPECTION & SPEC SLIDE-OVER DRAWER ('View details' CTA)      -->
+  <!-- ===================================================================== -->
+  <div id="detailsDrawerOverlay" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="detailsDrawerTitle">
+    <div id="detailsDrawerBackdrop" onclick="closeDetailsDrawer()" class="overlay-backdrop fixed inset-0 bg-[#0E3B2E]/25 opacity-0"></div>
+    
+    <aside id="detailsDrawerPanel" class="slide-panel fixed top-0 right-0 bottom-0 w-full max-w-lg bg-white border-l border-brand-hairline flex flex-col translate-x-full">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-brand-hairline bg-[#FAFDFB] flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="detItemCode" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-brand-forest">
+              ITEM 001
+            </span>
+            <span id="detEventRef" class="font-mono text-[11px] text-brand-muted">
+              Event: 793 - 107
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-brand-sageTint text-[10.5px] font-semibold text-brand-emerald">
+              OPEN
+            </span>
+          </div>
+          <h2 id="detailsDrawerTitle" class="text-[18px] font-semibold text-brand-ink">
+            Bajaj RE Demo variant
+          </h2>
+          <p id="detRegNo" class="font-mono text-[12px] text-brand-muted mt-0.5">
+            DEMO-20261129-LIVE-3W-1
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeDetailsDrawer()"
+          aria-label="Close vehicle details"
+          class="w-8 h-8 rounded-md border border-brand-hairline bg-white text-brand-muted hover:text-brand-ink flex items-center justify-center transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Vector Inspection Visual Banner -->
+        <div class="border border-brand-hairline rounded-lg bg-brand-canvas p-5 flex items-center justify-between gap-4">
+          <div id="detSvgPreview" class="w-32 h-20 flex items-center justify-center bg-white border border-brand-hairline rounded-md p-2 shrink-0">
+            <!-- Vector 3W graphic injected via JS -->
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-emerald">
+              YARD INSPECTION VERIFIED
+            </div>
+            <div id="detYardName" class="text-[13.5px] font-semibold text-brand-ink">
+              Demo Lucknow yard
+            </div>
+            <p class="text-[12px] text-brand-muted leading-relaxed">
+              Physical chassis, RC documentation, and salvage valuation verified prior to live event launch.
+            </p>
+          </div>
+        </div>
+
+        <!-- Technical Specifications Table -->
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-subtle mb-2.5">
+            VEHICLE &amp; DOCUMENTATION SPECIFICATIONS
+          </h3>
+          <div class="border border-brand-hairline rounded-lg divide-y divide-brand-rowDivider text-[13px]">
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Registration / Lot Ref</span>
+              <span id="detSpecReg" class="font-mono font-medium text-brand-ink">DEMO-20261129-LIVE-3W-1</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Manufacturing Year</span>
+              <span id="detSpecYear" class="font-mono font-medium text-brand-ink">2020</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Fuel Type</span>
+              <span id="detSpecFuel" class="font-medium text-brand-ink">Diesel</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">RC / Document Status</span>
+              <span id="detSpecRc" class="font-semibold text-brand-emerald">RC Available</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Chassis Number</span>
+              <span id="detSpecChassis" class="font-mono text-[12px] text-brand-ink">MD2A45AZ9LWM48107</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Engine Number</span>
+              <span id="detSpecEngine" class="font-mono text-[12px] text-brand-ink">AZZWLM90107</span>
+            </div>
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="text-brand-muted">Storage Yard</span>
+              <span class="font-medium text-brand-ink">Demo Lucknow yard</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Bid Activity Log -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-subtle">
+              BID ACTIVITY LOG
+            </h3>
+            <span id="detBidStatusBadge" class="text-[11.5px] font-medium text-brand-muted">
+              No one leading
+            </span>
+          </div>
+          <div id="detBidHistoryList" class="border border-brand-hairline rounded-lg divide-y divide-brand-rowDivider text-[12.5px]">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-brand-hairline bg-[#FAFDFB] flex items-center justify-between gap-4">
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.06em] text-brand-muted">Current Price</div>
+          <div id="detFooterPrice" class="font-mono text-[16px] font-semibold text-brand-emerald tabular-nums">
+            ₹41,000.00
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="openQuickBidFromDetails()"
+          class="h-10 px-6 rounded-md bg-brand-forest hover:bg-brand-forestHover text-white text-[13.5px] font-semibold transition-colors inline-flex items-center gap-2"
+        >
+          <span>Bid Now</span>
+          <span>→</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW ALL IMAGES GALLERY MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="galleryModalOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle">
+    <div onclick="closeGalleryModal()" class="fixed inset-0 bg-[#0E3B2E]/30"></div>
+    
+    <div class="relative z-10 w-full max-w-4xl bg-white border border-brand-hairline rounded-lg overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-brand-hairline bg-[#FAFDFB] flex items-center justify-between">
+        <div>
+          <h2 id="galleryModalTitle" class="text-[16px] font-semibold text-brand-ink">
+            Event Vehicle Image Gallery — [DEMO FULL 2026-11-29] LIVE 3W - Lucknow
+          </h2>
+          <p class="text-[12px] text-brand-muted mt-0.5">
+            Architectural inspection previews across all 8 open lots
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeGalleryModal()"
+          class="w-8 h-8 rounded-md border border-brand-hairline bg-white text-brand-muted hover:text-brand-ink flex items-center justify-center"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="galleryGridContainer" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TERMS & CONDITIONS MODAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="termsModalOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div onclick="closeTermsModal()" class="fixed inset-0 bg-[#0E3B2E]/30"></div>
+
+    <div class="relative z-10 w-full max-w-xl bg-white border border-brand-hairline rounded-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-brand-hairline bg-[#FAFDFB] flex items-center justify-between">
+        <h2 id="termsModalTitle" class="text-[16px] font-semibold text-brand-ink">
+          Insurance Auction Terms &amp; Participation Rules
+        </h2>
+        <button
+          type="button"
+          onclick="closeTermsModal()"
+          class="w-8 h-8 rounded-md border border-brand-hairline bg-white text-brand-muted hover:text-brand-ink flex items-center justify-center"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-3.5 text-[13px] text-brand-muted leading-relaxed">
+        <p class="text-brand-ink font-medium">
+          Event: [DEMO FULL 2026-11-29] LIVE 3W - Lucknow · Seller: [DEMO] Workspace Insurance 3W
+        </p>
+        <ul class="space-y-2.5 list-disc pl-5">
+          <li>All vehicles are auctioned on an <strong class="text-brand-ink">“As-Is, Where-Is”</strong> basis at <strong class="text-brand-ink">Demo Lucknow yard</strong>.</li>
+          <li>Minimum valid bid increment is fixed at <span class="font-mono text-brand-ink">₹1,000.00</span> above the current highest bid (or equal to the UP Price when no bids exist).</li>
+          <li>Participation limits (<span class="font-mono text-brand-ink">₹92,49,500.00</span> available limit / <span class="font-mono text-brand-ink">85</span> vehicles) are checked in real time against active commitments.</li>
+          <li>Reserve prices apply to this event; final approval rests with the insurer post-auction closing at <span class="font-mono text-brand-ink">2 Dec 2026, 8:25 pm IST</span>.</li>
+        </ul>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-brand-hairline bg-[#FAFDFB] flex justify-end">
+        <button
+          type="button"
+          onclick="closeTermsModal()"
+          class="px-4 py-2 rounded-md bg-brand-forest hover:bg-brand-forestHover text-white text-[12.5px] font-medium transition-colors"
+        >
+          Acknowledge &amp; Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MINIMALIST TOAST CONTAINER                                            -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // Complete dataset for all 8 vehicle lots in [DEMO FULL 2026-11-29] LIVE 3W - Lucknow
+    const VEHICLE_LOTS = [
+      {
+        id: 'lot-001',
+        itemCode: 'ITEM 001',
+        eventRef: '793 - 107',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-1',
+        mfgYear: 2020,
+        fuel: 'Diesel',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 40000,
+        increment: 1000,
+        currentPrice: 41000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48107',
+        engine: 'AZZWLM90107',
+        bidLog: [
+          { bidder: 'Bidder #418', amount: 41000, time: '17:04:12 IST', isUser: false },
+          { bidder: 'Opening Bid', amount: 40000, time: '16:40:05 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-002',
+        itemCode: 'ITEM 002',
+        eventRef: '793 - 108',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-2',
+        mfgYear: 2020,
+        fuel: 'CNG',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 42000,
+        increment: 1000,
+        currentPrice: 44000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48108',
+        engine: 'AZZWLM90108',
+        bidLog: [
+          { bidder: 'Bidder #209', amount: 44000, time: '17:11:40 IST', isUser: false },
+          { bidder: 'Bidder #512', amount: 43000, time: '16:52:19 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-003',
+        itemCode: 'ITEM 003',
+        eventRef: '793 - 109',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-3',
+        mfgYear: 2021,
+        fuel: 'Diesel',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 44000,
+        increment: 1000,
+        currentPrice: 47000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48109',
+        engine: 'AZZWLM90109',
+        bidLog: [
+          { bidder: 'Bidder #114', amount: 47000, time: '17:15:02 IST', isUser: false },
+          { bidder: 'Bidder #302', amount: 45000, time: '16:48:33 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-004',
+        itemCode: 'ITEM 004',
+        eventRef: '793 - 110',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-4',
+        mfgYear: 2020,
+        fuel: 'CNG',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 46000,
+        increment: 1000,
+        currentPrice: null, // No bids yet ('—')
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48110',
+        engine: 'AZZWLM90110',
+        bidLog: []
+      },
+      {
+        id: 'lot-005',
+        itemCode: 'ITEM 005',
+        eventRef: '793 - 111',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-5',
+        mfgYear: 2021,
+        fuel: 'Diesel',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 48000,
+        increment: 1000,
+        currentPrice: 49000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48111',
+        engine: 'AZZWLM90111',
+        bidLog: [
+          { bidder: 'Bidder #604', amount: 49000, time: '17:08:51 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-006',
+        itemCode: 'ITEM 006',
+        eventRef: '793 - 112',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-6',
+        mfgYear: 2022,
+        fuel: 'Electric',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 50000,
+        increment: 1000,
+        currentPrice: 53000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48112',
+        engine: 'EVZWLM90112',
+        bidLog: [
+          { bidder: 'Bidder #288', amount: 53000, time: '17:19:14 IST', isUser: false },
+          { bidder: 'Bidder #114', amount: 51000, time: '16:59:20 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-007',
+        itemCode: 'ITEM 007',
+        eventRef: '793 - 113',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-7',
+        mfgYear: 2021,
+        fuel: 'CNG',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 52000,
+        increment: 1000,
+        currentPrice: 54000,
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48113',
+        engine: 'AZZWLM90113',
+        bidLog: [
+          { bidder: 'Bidder #418', amount: 54000, time: '17:12:08 IST', isUser: false }
+        ]
+      },
+      {
+        id: 'lot-010',
+        itemCode: 'ITEM 010',
+        eventRef: '793 - 114',
+        title: 'Bajaj RE Demo variant',
+        regNo: 'DEMO-20261129-LIVE-3W-10',
+        mfgYear: 2020,
+        fuel: 'Diesel',
+        rcDoc: 'RC',
+        yard: 'Demo Lucknow yard',
+        startTime: '29 Nov 2026, 6:25 pm',
+        endTime: '2 Dec 2026, 8:25 pm',
+        upPrice: 56000,
+        increment: 1000,
+        currentPrice: null, // No bids yet ('—')
+        userLeading: false,
+        userHasBid: false,
+        chassis: 'MD2A45AZ9LWM48114',
+        engine: 'AZZWLM90114',
+        bidLog: []
+      }
+    ];
+
+    // Overview Auctions list (shown when user clicks '← Back to auctions')
+    const OVERVIEW_AUCTIONS = [
+      { id: 'auc-2w', title: '[DEMO FULL 2026-11-29] LIVE 2W - Jaipur', category: '2W', location: 'Jaipur', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 },
+      { id: 'auc-3w', title: '[DEMO FULL 2026-11-29] LIVE 3W - Lucknow', category: '3W', location: 'Lucknow', closing: '2 Dec 2026, 8:25 pm', vehicles: 8, bids: 14, activeRoom: true },
+      { id: 'auc-4w', title: '[DEMO FULL 2026-11-29] LIVE 4W - Delhi', category: '4W', location: 'Delhi', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 },
+      { id: 'auc-ce', title: '[DEMO FULL 2026-11-29] LIVE CE - Pune', category: 'CE', location: 'Pune', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 },
+      { id: 'auc-cv', title: '[DEMO FULL 2026-11-29] LIVE CV - Mumbai', category: 'CV', location: 'Mumbai', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 },
+      { id: 'auc-fe', title: '[DEMO FULL 2026-11-29] LIVE FE - Chandigarh', category: 'FE', location: 'Chandigarh', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 },
+      { id: 'auc-mx', title: '[DEMO FULL 2026-11-29] LIVE Mixed - Bengaluru', category: 'Mixed', location: 'Bengaluru', closing: '2 Dec 2026, 8:25 pm', vehicles: 12, bids: 14 }
+    ];
+
+    // Application State
+    const state = {
+      activePage: 'room', // 'room' | 'auctions'
+      statusTab: 'open', // 'open' | 'closed-bids' | 'closed-no-bids' | 'cancelled'
+      quickFilter: 'all', // 'all' | 'my-bids' | 'active-bids' | 'no-bids'
+      fuelFilter: 'All', // 'All' | 'Diesel' | 'CNG' | 'Electric'
+      rcFilter: 'All', // 'All' | 'RC'
+      searchQuery: '',
+      sortBy: 'lot-order',
+      advancedFiltersOpen: false,
+      availableLimit: 9249500.00,
+      availableVehicles: 85,
+      availableBid: 585000.00,
+      activeQuickBidLotId: null,
+      activeDetailsLotId: null,
+      // Server Clock starting at 17:22:36 IST
+      serverSeconds: 17 * 3600 + 22 * 60 + 36,
+      // Countdown starting at 2d 03:03:14
+      countdownSeconds: 2 * 86400 + 3 * 3600 + 3 * 60 + 14
+    };
+
+    // Currency formatter (Indian Rupee format ₹XX,XX,XXX.00)
+    function formatINR(amount) {
+      if (amount === null || amount === undefined) return '—';
+      return '₹' + Number(amount).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatServerClock(sec) {
+      const s = ((sec % 86400) + 86400) % 86400;
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function formatCountdown(sec) {
+      const s = Math.max(0, sec);
+      const d = Math.floor(s / 86400);
+      const hh = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${d}d ${hh}:${mm}:${ss}`;
+    }
+
+    // Minimalist Crisp Vector 3W Vehicle Thumbnail SVG
+    function getThreeWheelerSvg(fuel) {
+      const accentColor = fuel === 'Electric' ? '#28B479' : (fuel === 'CNG' ? '#1F8E61' : '#0E3B2E');
+      return `
+        <svg viewBox="0 0 120 72" class="w-24 h-14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Ground Hairline -->
+          <line x1="12" y1="60" x2="108" y2="60" stroke="#D2E3DA" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- 3W Canopy & Cabin Silhouette -->
+          <path d="M24 48V24C24 19.5817 27.5817 16 32 16H74C79.5 16 84 19.8 86.5 25L94 40.5C95.3 43.2 93.4 48 90 48H24Z" fill="#EDF4F0" stroke="${accentColor}" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Cabin Window & Windshield -->
+          <path d="M72 20H75.5C78.8 20 81.6 22 83 25L87.5 34H72V20Z" fill="#FFFFFF" stroke="${accentColor}" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="30" y="21" width="36" height="13" rx="2" fill="#FFFFFF" stroke="${accentColor}" stroke-width="1.5"/>
+          <!-- Lower Body Trim -->
+          <path d="M22 44H95V50C95 51.6569 93.6569 53 92 53H25C23.3431 53 22 51.6569 22 50V44Z" fill="${accentColor}"/>
+          <!-- Rear Wheel -->
+          <circle cx="36" cy="54" r="7.5" fill="#0F241D" stroke="#FFFFFF" stroke-width="1.5"/>
+          <circle cx="36" cy="54" r="3" fill="#DCE9E2"/>
+          <!-- Front Wheel & Fork -->
+          <line x1="82" y1="38" x2="87" y2="54" stroke="${accentColor}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="87" cy="54" r="7.5" fill="#0F241D" stroke="#FFFFFF" stroke-width="1.5"/>
+          <circle cx="87" cy="54" r="3" fill="#DCE9E2"/>
+          <!-- Headlight Accent -->
+          <circle cx="95" cy="41" r="2" fill="#28B479"/>
+        </svg>
+      `;
+    }
+
+    // Live Timers (IST Server Clock + Lot Countdowns)
+    function startTimers() {
+      setInterval(() => {
+        state.serverSeconds += 1;
+        if (state.countdownSeconds > 0) state.countdownSeconds -= 1;
+
+        const clockStr = formatServerClock(state.serverSeconds);
+        const clockEl = document.getElementById('serverClock');
+        if (clockEl) clockEl.textContent = clockStr;
+
+        const cdStr = formatCountdown(state.countdownSeconds);
+        document.querySelectorAll('[data-room-countdown]').forEach(el => {
+          el.textContent = cdStr;
+        });
+      }, 1000);
+    }
+
+    // Render Quick Filter Segmented Pills ('All Vehicles', 'My Bids', 'Active Bids', 'No Bids')
+    function renderQuickFilterPills() {
+      const myBidsCount = VEHICLE_LOTS.filter(l => l.userHasBid).length;
+      const activeBidsCount = VEHICLE_LOTS.filter(l => l.currentPrice !== null).length;
+      const noBidsCount = VEHICLE_LOTS.filter(l => l.currentPrice === null).length;
+
+      const pills = [
+        { id: 'all', label: 'All Vehicles', count: VEHICLE_LOTS.length },
+        { id: 'my-bids', label: 'My Bids', count: myBidsCount },
+        { id: 'active-bids', label: 'Active Bids', count: activeBidsCount },
+        { id: 'no-bids', label: 'No Bids', count: noBidsCount }
+      ];
+
+      const container = document.getElementById('quickFilterPills');
+      container.innerHTML = pills.map(p => {
+        const active = state.quickFilter === p.id;
+        return `
+          <button
+            type="button"
+            onclick="setQuickFilter('${p.id}')"
+            class="px-3 py-1.5 rounded-[4px] text-[12px] font-medium transition-colors inline-flex items-center gap-1.5 ${
+              active
+                ? 'bg-brand-forest text-white'
+                : 'text-brand-muted hover:text-brand-ink hover:bg-brand-canvas'
+            }"
+          >
+            <span>${p.label}</span>
+            <span class="font-mono text-[10.5px] tabular-nums ${active ? 'text-white/80' : 'text-brand-subtle'}">${p.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('menuMyBidsCount').textContent = myBidsCount;
+    }
+
+    function setQuickFilter(filterId) {
+      state.quickFilter = filterId;
+      renderQuickFilterPills();
+      renderVehicleLots();
+    }
+
+    // Filter & Sort Vehicle Lots
+    function getFilteredAndSortedLots() {
+      if (state.statusTab !== 'open') return [];
+
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let list = VEHICLE_LOTS.filter(lot => {
+        if (state.quickFilter === 'my-bids' && !lot.userHasBid) return false;
+        if (state.quickFilter === 'active-bids' && lot.currentPrice === null) return false;
+        if (state.quickFilter === 'no-bids' && lot.currentPrice !== null) return false;
+
+        if (state.fuelFilter !== 'All' && lot.fuel !== state.fuelFilter) return false;
+        if (state.rcFilter !== 'All' && lot.rcDoc !== state.rcFilter) return false;
+
+        if (q) {
+          const hay = `${lot.itemCode} ${lot.eventRef} ${lot.title} ${lot.regNo} ${lot.fuel} ${lot.yard}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sortBy === 'lowest-up') {
+        list.sort((a, b) => a.upPrice - b.upPrice);
+      } else if (state.sortBy === 'highest-bid') {
+        list.sort((a, b) => (b.currentPrice || 0) - (a.currentPrice || 0));
+      } else if (state.sortBy === 'ending-soonest') {
+        list.sort((a, b) => a.id.localeCompare(b.id));
+      }
+
+      return list;
+    }
+
+    // Render Vehicle Lots Table
+    function renderVehicleLots() {
+      const lots = getFilteredAndSortedLots();
+      const cdStr = formatCountdown(state.countdownSeconds);
+
+      // Update search clear / shortcut visibility
+      const clearBtn = document.getElementById('lotClearSearchBtn');
+      const shortcutBadge = document.getElementById('lotSearchShortcut');
+      if (state.searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+        shortcutBadge.classList.add('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+        shortcutBadge.classList.remove('hidden');
+      }
+
+      // Update Reset button visibility
+      const hasFilters =
+        state.statusTab !== 'open' ||
+        state.quickFilter !== 'all' ||
+        state.fuelFilter !== 'All' ||
+        state.rcFilter !== 'All' ||
+        state.searchQuery.trim() !== '' ||
+        state.sortBy !== 'lot-order';
+
+      const resetBtn = document.getElementById('resetLotFiltersBtn');
+      const filterDot = document.getElementById('activeFilterDot');
+      if (hasFilters) {
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('inline-flex');
+      } else {
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('inline-flex');
+      }
+
+      if (state.fuelFilter !== 'All' || state.rcFilter !== 'All') {
+        filterDot.classList.remove('hidden');
+      } else {
+        filterDot.classList.add('hidden');
+      }
+
+      document.getElementById('drawerMatchCount').textContent = lots.length;
+      document.getElementById('lotsPaginationSummary').textContent =
+        lots.length === 0 ? 'Showing 0 vehicles' : `Showing 1–${lots.length} of ${lots.length} vehicle${lots.length === 1 ? '' : 's'}`;
+
+      const tableContainer = document.getElementById('lotsTableContainer');
+      const emptyState = document.getElementById('lotsEmptyState');
+
+      if (lots.length === 0) {
+        tableContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      tableContainer.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const tbody = document.getElementById('vehicleLotsBody');
+      tbody.innerHTML = lots.map(lot => {
+        const hasCurrentPrice = lot.currentPrice !== null;
+        const priceDisplay = hasCurrentPrice ? formatINR(lot.currentPrice) : '—';
+
+        const leadingBadge = lot.userLeading
+          ? `<div class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-brand-emerald mt-1">
+               <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright"></span>
+               <span>You are leading</span>
+             </div>`
+          : `<div class="text-[11.5px] text-brand-subtle mt-1">No one leading</div>`;
+
+        return `
+          <tr class="group bg-white hover:bg-brand-rowHover transition-colors relative">
+            <!-- IMAGE THUMBNAIL -->
+            <td class="py-4 pl-6 pr-3 align-top relative">
+              <span class="absolute left-0 top-0 bottom-0 w-[2.5px] bg-brand-emerald opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              <div
+                onclick="openDetailsDrawer('${lot.id}')"
+                class="w-[108px] h-[68px] rounded-md bg-brand-canvas border border-brand-hairline group-hover:border-brand-sageBorder flex items-center justify-center cursor-pointer transition-colors overflow-hidden"
+              >
+                ${getThreeWheelerSvg(lot.fuel)}
+              </div>
+            </td>
+
+            <!-- VEHICLE DETAILS -->
+            <td class="py-4 px-4 align-top">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-brand-forest">
+                  ${lot.itemCode}
+                </span>
+                <span class="font-mono text-[11.5px] text-brand-muted">
+                  Event: ${lot.eventRef}
+                </span>
+              </div>
+
+              <div class="font-semibold text-[14px] text-brand-ink mt-1.5">
+                ${lot.title}
+              </div>
+
+              <div class="font-mono text-[12px] text-brand-muted mt-0.5">
+                ${lot.regNo}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-brand-muted mt-1.5">
+                <span>Mfg Year: <strong class="font-medium text-brand-ink">${lot.mfgYear}</strong></span>
+                <span class="text-brand-hairline">·</span>
+                <span>Fuel: <strong class="font-medium text-brand-ink">${lot.fuel}</strong></span>
+                <span class="text-brand-hairline">·</span>
+                <span>RC/DOC: <strong class="font-medium text-brand-ink">${lot.rcDoc}</strong></span>
+                <span class="text-brand-hairline">·</span>
+                <span>Yard: <strong class="font-medium text-brand-ink">${lot.yard}</strong></span>
+              </div>
+
+              <button
+                type="button"
+                onclick="openDetailsDrawer('${lot.id}')"
+                class="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-brand-emerald hover:text-brand-forest transition-colors"
+              >
+                <span>View details</span>
+                <span class="text-[11px]">↗</span>
+              </button>
+            </td>
+
+            <!-- START / END TIME & LIVE COUNTDOWN -->
+            <td class="py-4 px-4 align-top tabular-nums">
+              <div class="text-[12px] text-brand-muted">
+                <span class="text-brand-subtle">Start:</span>
+                <span class="font-mono text-brand-ink">${lot.startTime}</span>
+              </div>
+              <div class="text-[12px] text-brand-muted mt-1">
+                <span class="text-brand-subtle">End:</span>
+                <span class="font-mono text-brand-ink">${lot.endTime}</span>
+              </div>
+              <div class="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-brand-canvas border border-brand-hairline font-mono text-[11.5px] font-semibold text-brand-emerald" data-room-countdown>
+                ${cdStr}
+              </div>
+            </td>
+
+            <!-- UP PRICE / INCREMENT -->
+            <td class="py-4 px-4 align-top tabular-nums">
+              <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-brand-subtle">
+                UP PRICE
+              </div>
+              <div class="font-mono text-[14px] font-semibold text-brand-ink mt-0.5">
+                ${formatINR(lot.upPrice)}
+              </div>
+              <div class="font-mono text-[11.5px] text-brand-muted mt-1">
+                INC: ${formatINR(lot.increment)}
+              </div>
+            </td>
+
+            <!-- CURRENT PRICE / STATUS -->
+            <td class="py-4 px-4 align-top tabular-nums">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[15px] font-semibold ${hasCurrentPrice ? (lot.userLeading ? 'text-brand-emerald' : 'text-brand-ink') : 'text-brand-subtle'}">
+                  ${priceDisplay}
+                </span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[10px] font-semibold tracking-[0.05em] text-brand-emerald">
+                  OPEN
+                </span>
+              </div>
+              ${leadingBadge}
+            </td>
+
+            <!-- ACTION: BID NOW -->
+            <td class="py-4 pl-4 pr-6 align-top text-right">
+              <button
+                type="button"
+                onclick="openQuickBidDrawer('${lot.id}')"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md ${
+                  lot.userLeading
+                    ? 'bg-brand-sageTint border border-brand-sageBorder text-brand-forest hover:bg-brand-forest hover:text-white'
+                    : 'bg-brand-forest text-white hover:bg-brand-forestHover'
+                } text-[12.5px] font-semibold transition-colors"
+              >
+                <span>${lot.userLeading ? 'Raise Bid' : 'Bid Now'}</span>
+                <span>→</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Status Tab Selection
+    function selectStatusTab(tabId) {
+      state.statusTab = tabId;
+      ['open', 'closed-bids', 'closed-no-bids', 'cancelled'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        const ind = document.getElementById(`indicator-${id}`);
+        if (id === tabId) {
+          btn.classList.remove('font-medium', 'text-brand-muted');
+          btn.classList.add('font-semibold', 'text-brand-forest');
+          ind.classList.remove('hidden');
+        } else {
+          btn.classList.remove('font-semibold', 'text-brand-forest');
+          btn.classList.add('font-medium', 'text-brand-muted');
+          ind.classList.add('hidden');
+        }
+      });
+      renderVehicleLots();
+    }
+
+    // Filter & Search Handlers
+    function handleLotFilterChange() {
+      state.searchQuery = document.getElementById('lotSearchInput').value;
+      state.sortBy = document.getElementById('lotSortSelect').value;
+      renderVehicleLots();
+    }
+
+    function clearLotSearch() {
+      document.getElementById('lotSearchInput').value = '';
+      state.searchQuery = '';
+      renderVehicleLots();
+    }
+
+    function toggleAdvancedFilters() {
+      state.advancedFiltersOpen = !state.advancedFiltersOpen;
+      const drawer = document.getElementById('advancedFiltersDrawer');
+      if (state.advancedFiltersOpen) {
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function setFuelFilter(fuel) {
+      state.fuelFilter = fuel;
+      document.querySelectorAll('.fuel-btn').forEach(btn => {
+        if (btn.dataset.fuel === fuel) {
+          btn.className = 'fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-brand-forest text-white';
+        } else {
+          btn.className = 'fuel-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink';
+        }
+      });
+      renderVehicleLots();
+    }
+
+    function setRcFilter(rc) {
+      state.rcFilter = rc;
+      document.querySelectorAll('.rc-btn').forEach(btn => {
+        if (btn.dataset.rc === rc) {
+          btn.className = 'rc-btn px-2.5 py-1 rounded text-[12px] font-medium bg-brand-forest text-white';
+        } else {
+          btn.className = 'rc-btn px-2.5 py-1 rounded text-[12px] font-medium bg-white border border-brand-hairline text-brand-muted hover:text-brand-ink';
+        }
+      });
+      renderVehicleLots();
+    }
+
+    function resetLotFilters() {
+      state.statusTab = 'open';
+      state.quickFilter = 'all';
+      state.fuelFilter = 'All';
+      state.rcFilter = 'All';
+      state.searchQuery = '';
+      state.sortBy = 'lot-order';
+
+      document.getElementById('lotSearchInput').value = '';
+      document.getElementById('lotSortSelect').value = 'lot-order';
+      setFuelFilter('All');
+      setRcFilter('All');
+      selectStatusTab('open');
+      renderQuickFilterPills();
+      renderVehicleLots();
+    }
+
+    // Quick Bid Drawer Logic
+    function getMinimumValidBid(lot) {
+      return lot.currentPrice !== null ? lot.currentPrice + lot.increment : lot.upPrice;
+    }
+
+    function openQuickBidDrawer(lotId) {
+      const lot = VEHICLE_LOTS.find(l => l.id === lotId);
+      if (!lot) return;
+
+      state.activeQuickBidLotId = lotId;
+      const minBid = getMinimumValidBid(lot);
+
+      document.getElementById('qbItemBadge').textContent = lot.itemCode;
+      document.getElementById('qbEventRef').textContent = `Event: ${lot.eventRef}`;
+      document.getElementById('quickBidTitle').textContent = lot.title;
+      document.getElementById('qbRegNumber').textContent = lot.regNo;
+      document.getElementById('qbUpPrice').textContent = formatINR(lot.upPrice);
+      document.getElementById('qbCurrentPrice').textContent = lot.currentPrice !== null ? formatINR(lot.currentPrice) : 'No bids yet';
+      document.getElementById('qbMinValidLabel').textContent = `Min valid: ${formatINR(minBid)}`;
+      document.getElementById('qbIncrementStep').textContent = formatINR(lot.increment);
+      document.getElementById('qbSpecLine1').textContent = `${lot.mfgYear} · ${lot.fuel}`;
+      document.getElementById('qbSpecLine2').textContent = `${lot.rcDoc} · ${lot.yard}`;
+
+      const input = document.getElementById('bidAmountInput');
+      input.min = minBid;
+      input.value = minBid;
+
+      updateBidPreviewCalculations();
+
+      const overlay = document.getElementById('quickBidOverlay');
+      const backdrop = document.getElementById('quickBidBackdrop');
+      const panel = document.getElementById('quickBidPanel');
+
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function incrementQuickBid(delta) {
+      const input = document.getElementById('bidAmountInput');
+      const currentVal = Number(input.value) || 0;
+      input.value = currentVal + delta;
+      updateBidPreviewCalculations();
+    }
+
+    function updateBidPreviewCalculations() {
+      const lot = VEHICLE_LOTS.find(l => l.id === state.activeQuickBidLotId);
+      if (!lot) return;
+
+      const minBid = getMinimumValidBid(lot);
+      const entered = Number(document.getElementById('bidAmountInput').value) || 0;
+      const validationEl = document.getElementById('qbValidationMsg');
+      const confirmBtn = document.getElementById('confirmBidBtn');
+
+      document.getElementById('qbCurrentLimit').textContent = formatINR(state.availableLimit);
+      const remaining = Math.max(0, state.availableLimit - entered);
+      document.getElementById('qbRemainingLimitAfter').textContent = formatINR(remaining);
+
+      if (entered < minBid) {
+        validationEl.textContent = `Minimum valid bid for ${lot.itemCode} is ${formatINR(minBid)}.`;
+        validationEl.classList.remove('hidden');
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else if (entered > state.availableBid) {
+        validationEl.textContent = `Bid exceeds your single-lot available bid cap (${formatINR(state.availableBid)}).`;
+        validationEl.classList.remove('hidden');
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        validationEl.classList.add('hidden');
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function submitQuickBid() {
+      const lot = VEHICLE_LOTS.find(l => l.id === state.activeQuickBidLotId);
+      if (!lot) return;
+
+      const minBid = getMinimumValidBid(lot);
+      const bidAmount = Number(document.getElementById('bidAmountInput').value) || 0;
+      if (bidAmount < minBid) return;
+
+      // Calculate net exposure difference if user was already leading
+      const previousUserCommitment = lot.userLeading && lot.currentPrice ? lot.currentPrice : 0;
+      const netDelta = bidAmount - previousUserCommitment;
+
+      lot.currentPrice = bidAmount;
+      lot.userLeading = true;
+      lot.userHasBid = true;
+
+      // Prepend to lot bid history
+      lot.bidLog.unshift({
+        bidder: 'You (leo)',
+        amount: bidAmount,
+        time: `${formatServerClock(state.serverSeconds)} IST`,
+        isUser: true
+      });
+
+      // Update Participation Limits dynamically
+      state.availableLimit = Math.max(0, state.availableLimit - netDelta);
+      state.availableBid = Math.max(0, state.availableBid - netDelta);
+
+      document.getElementById('statAvailableLimit').textContent = formatINR(state.availableLimit);
+      document.getElementById('statAvailableBid').textContent = formatINR(state.availableBid);
+      document.getElementById('profileLimitPreview').textContent = formatINR(state.availableLimit);
+
+      closeQuickBidDrawer();
+      renderQuickFilterPills();
+      renderVehicleLots();
+      showToast(`Bid of ${formatINR(bidAmount)} placed on ${lot.itemCode} — You are leading`);
+    }
+
+    function closeQuickBidDrawer() {
+      const overlay = document.getElementById('quickBidOverlay');
+      const backdrop = document.getElementById('quickBidBackdrop');
+      const panel = document.getElementById('quickBidPanel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        state.activeQuickBidLotId = null;
+      }, 250);
+    }
+
+    // Vehicle Inspection & Spec Drawer ('View details')
+    function openDetailsDrawer(lotId) {
+      const lot = VEHICLE_LOTS.find(l => l.id === lotId);
+      if (!lot) return;
+
+      state.activeDetailsLotId = lotId;
+
+      document.getElementById('detItemCode').textContent = lot.itemCode;
+      document.getElementById('detEventRef').textContent = `Event: ${lot.eventRef}`;
+      document.getElementById('detailsDrawerTitle').textContent = lot.title;
+      document.getElementById('detRegNo').textContent = lot.regNo;
+      document.getElementById('detSvgPreview').innerHTML = getThreeWheelerSvg(lot.fuel);
+      document.getElementById('detYardName').textContent = lot.yard;
+
+      document.getElementById('detSpecReg').textContent = lot.regNo;
+      document.getElementById('detSpecYear').textContent = lot.mfgYear;
+      document.getElementById('detSpecFuel').textContent = lot.fuel;
+      document.getElementById('detSpecRc').textContent = `${lot.rcDoc} Available`;
+      document.getElementById('detSpecChassis').textContent = lot.chassis;
+      document.getElementById('detSpecEngine').textContent = lot.engine;
+
+      document.getElementById('detFooterPrice').textContent =
+        lot.currentPrice !== null ? formatINR(lot.currentPrice) : `UP: ${formatINR(lot.upPrice)}`;
+
+      const statusBadge = document.getElementById('detBidStatusBadge');
+      if (lot.userLeading) {
+        statusBadge.textContent = '● You are leading';
+        statusBadge.className = 'text-[11.5px] font-semibold text-brand-emerald';
+      } else {
+        statusBadge.textContent = 'No one leading';
+        statusBadge.className = 'text-[11.5px] font-medium text-brand-muted';
+      }
+
+      const logContainer = document.getElementById('detBidHistoryList');
+      if (lot.bidLog.length === 0) {
+        logContainer.innerHTML = `
+          <div class="px-4 py-4 text-center text-brand-muted text-[12px]">
+            No bids placed yet. Opening UP Price is <strong class="font-mono text-brand-ink">${formatINR(lot.upPrice)}</strong>.
+          </div>
+        `;
+      } else {
+        logContainer.innerHTML = lot.bidLog.map(entry => `
+          <div class="px-4 py-2.5 flex items-center justify-between ${entry.isUser ? 'bg-brand-sageTint/50' : ''}">
+            <div>
+              <span class="font-medium ${entry.isUser ? 'text-brand-emerald font-semibold' : 'text-brand-ink'}">${entry.bidder}</span>
+              <span class="block font-mono text-[11px] text-brand-subtle">${entry.time}</span>
+            </div>
+            <span class="font-mono font-semibold text-brand-ink tabular-nums">${formatINR(entry.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      const overlay = document.getElementById('detailsDrawerOverlay');
+      const backdrop = document.getElementById('detailsDrawerBackdrop');
+      const panel = document.getElementById('detailsDrawerPanel');
+
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function openQuickBidFromDetails() {
+      const lotId = state.activeDetailsLotId;
+      closeDetailsDrawer();
+      if (lotId) {
+        setTimeout(() => openQuickBidDrawer(lotId), 260);
+      }
+    }
+
+    function closeDetailsDrawer() {
+      const overlay = document.getElementById('detailsDrawerOverlay');
+      const backdrop = document.getElementById('detailsDrawerBackdrop');
+      const panel = document.getElementById('detailsDrawerPanel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        state.activeDetailsLotId = null;
+      }, 250);
+    }
+
+    // View All Images Gallery Modal
+    function openGalleryModal() {
+      const grid = document.getElementById('galleryGridContainer');
+      grid.innerHTML = VEHICLE_LOTS.map(lot => `
+        <div class="border border-brand-hairline rounded-lg overflow-hidden bg-white flex flex-col">
+          <div class="h-32 bg-brand-canvas border-b border-brand-hairline flex items-center justify-center p-4 relative">
+            <span class="absolute top-2.5 left-2.5 font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-white border border-brand-hairline text-brand-forest">
+              ${lot.itemCode}
+            </span>
+            <span class="absolute top-2.5 right-2.5 text-[10.5px] font-medium px-2 py-0.5 rounded bg-brand-sageTint text-brand-emerald">
+              ${lot.fuel}
+            </span>
+            ${getThreeWheelerSvg(lot.fuel)}
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="font-semibold text-[13px] text-brand-ink">${lot.title}</div>
+              <div class="font-mono text-[11px] text-brand-muted mt-0.5">${lot.regNo}</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-brand-rowDivider flex items-center justify-between">
+              <span class="font-mono text-[12px] font-semibold text-brand-ink tabular-nums">
+                ${lot.currentPrice !== null ? formatINR(lot.currentPrice) : formatINR(lot.upPrice)}
+              </span>
+              <button
+                type="button"
+                onclick="closeGalleryModal(); openQuickBidDrawer('${lot.id}');"
+                class="text-[11.5px] font-semibold text-brand-emerald hover:text-brand-forest"
+              >
+                Bid Now →
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('galleryModalOverlay').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('galleryModalOverlay').classList.add('hidden');
+    }
+
+    // Terms & Conditions Modal
+    function openTermsModal() {
+      document.getElementById('termsModalOverlay').classList.remove('hidden');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('termsModalOverlay').classList.add('hidden');
+    }
+
+    // Dismiss Demo Notice Pill
+    function dismissDemoPill() {
+      document.getElementById('demoDataPill').classList.add('hidden');
+    }
+
+    // Copy Auction ID
+    function copyAuctionId() {
+      const idStr = document.getElementById('auctionIdText').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = idStr;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Auction ID copied to clipboard');
+    }
+
+    // Sync Button Animation
+    function triggerSyncLots() {
+      const icon = document.getElementById('syncLotsIcon');
+      icon.classList.remove('spin-refresh');
+      void icon.offsetWidth;
+      icon.classList.add('spin-refresh');
+      showToast('Vehicle lot prices synchronized');
+    }
+
+    // Switch between Auction Bidding Room & Live Auctions Overview ('← Back to auctions')
+    function switchPage(page) {
+      state.activePage = page;
+      const roomView = document.getElementById('auctionRoomView');
+      const overviewView = document.getElementById('auctionsOverviewView');
+      const breadcrumb = document.getElementById('breadcrumbCurrent');
+
+      if (page === 'auctions') {
+        roomView.classList.add('hidden');
+        overviewView.classList.remove('hidden');
+        breadcrumb.textContent = 'LIVE AUCTIONS WORKSPACE';
+        renderOverviewAuctions();
+      } else {
+        overviewView.classList.add('hidden');
+        roomView.classList.remove('hidden');
+        breadcrumb.textContent = 'BUYER WORKSPACE';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderOverviewAuctions() {
+      const cdStr = formatCountdown(state.countdownSeconds);
+      const tbody = document.getElementById('overviewAuctionsBody');
+      tbody.innerHTML = OVERVIEW_AUCTIONS.map(auc => `
+        <tr class="group bg-white hover:bg-brand-rowHover transition-colors">
+          <td class="py-4 pl-6 pr-4">
+            <div class="font-semibold text-[13.5px] text-brand-ink">${auc.title}</div>
+            <div class="text-[12px] text-brand-muted mt-0.5">[DEMO] Workspace Insurance ${auc.category}</div>
+          </td>
+          <td class="py-4 px-4">
+            <span class="px-2.5 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-[11.5px] font-semibold text-brand-forest">
+              ${auc.category}
+            </span>
+          </td>
+          <td class="py-4 px-4 font-medium text-brand-ink">${auc.location}</td>
+          <td class="py-4 px-4 tabular-nums">
+            <div class="text-[13px] font-medium text-brand-ink">${auc.closing}</div>
+            <div class="font-mono text-[11.5px] text-brand-emerald mt-0.5" data-room-countdown>${cdStr}</div>
+          </td>
+          <td class="py-4 px-4 tabular-nums">
+            <div class="font-semibold text-brand-ink">${auc.vehicles} vehicles</div>
+            <div class="text-[12px] text-brand-muted">${auc.bids} bids</div>
+          </td>
+          <td class="py-4 pl-4 pr-6 text-right">
+            <button
+              type="button"
+              onclick="enterAuctionFromOverview('${auc.id}')"
+              class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-brand-forest hover:bg-brand-forestHover text-white text-[12.5px] font-medium transition-colors"
+            >
+              <span>Enter</span>
+              <span>→</span>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function enterAuctionFromOverview(aucId) {
+      const selected = OVERVIEW_AUCTIONS.find(a => a.id === aucId);
+      if (selected) {
+        document.getElementById('roomAuctionTitle').textContent = selected.title;
+        document.getElementById('roomSellerName').textContent = `[DEMO] Workspace Insurance ${selected.category}`;
+        document.getElementById('roomCategoryName').textContent = selected.category;
+        document.getElementById('roomLocationName').textContent = selected.location;
+      }
+      switchPage('room');
+      showToast(`Entered ${selected ? selected.title : 'Bidding Room'}`);
+    }
+
+    // Header Dropdown Helpers
+    function toggleDropdown(id) {
+      const target = document.getElementById(id);
+      const isHidden = target.classList.contains('hidden');
+      closeDropdowns();
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function closeDropdowns() {
+      document.getElementById('eventsDropdown').classList.add('hidden');
+      document.getElementById('profileDropdown').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#eventsMenuContainer') && !e.target.closest('#profileMenuContainer')) {
+        closeDropdowns();
+      }
+    });
+
+    // Keyboard Shortcuts ('/' focuses search, 'Escape' closes active drawer/modal)
+    document.addEventListener('keydown', (e) => {
+      const searchInput = document.getElementById('lotSearchInput');
+      if (e.key === '/' && document.activeElement !== searchInput && state.activePage === 'room') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        closeDropdowns();
+        closeQuickBidDrawer();
+        closeDetailsDrawer();
+        closeGalleryModal();
+        closeTermsModal();
+      }
+    });
+
+    // Minimalist Toast System
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-md bg-brand-forest text-white text-[12.5px] font-medium border border-[#1E5C4A] transition-all duration-200 opacity-0 translate-y-2';
+      toast.innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuickFilterPills();
+      renderVehicleLots();
+      startTimers();
+    });
+  </script>
+</body>
+</html>

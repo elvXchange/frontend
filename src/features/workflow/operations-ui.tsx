@@ -377,10 +377,12 @@ export function WorkflowCreditBanner({
   insurer,
   enforced,
   revision,
+  onCredit,
 }: {
   insurer: string;
   enforced: boolean;
   revision?: string;
+  onCredit?: (amount: number | null) => void;
 }) {
   const [finance, setFinance] = useState<{
       limits: {
@@ -395,7 +397,7 @@ export function WorkflowCreditBanner({
     let cancelled = false;
     api<NonNullable<typeof finance>>('/workflow/finance')
       .then((value) => {
-        if (!cancelled) setFinance(value);
+        if (!cancelled) { setFinance(value); setError(''); }
       })
       .catch((e) => {
         if (!cancelled) setError(e.message);
@@ -410,6 +412,9 @@ export function WorkflowCreditBanner({
     balance = finance?.balances?.find(
       (l) => l.insurer.toLowerCase() === insurer.toLowerCase(),
     );
+  useEffect(() => {
+    onCredit?.(finance && !error ? (limit?.available_amount ?? 0) : null);
+  }, [onCredit, finance, error, limit]);
   return (
     <div className="workflow-panel">
       <strong>{insurer} · Insurance participation limits</strong>

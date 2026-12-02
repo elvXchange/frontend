@@ -1,3 +1,4 @@
+import { registrationValue } from './registration-value';
 import { AuthInput } from '../../shared/AuthInput';
 import { apiUrl } from '../../shared/api';
 import { VehicleCommercial } from '../workflow/operations-ui';
@@ -60,9 +61,11 @@ export function ProfileFields({
   value,
   onChange,
   section = 'all',
+  registration = false,
 }: {
   value: Record<string, string>;
   onChange: (p: Record<string, string>) => void;
+  registration?: boolean;
   section?: 'all' | 'basic' | 'contact' | 'identity' | 'gst';
 }) {
   const groups = {
@@ -79,10 +82,11 @@ export function ProfileFields({
           <Field key={key} label={label}>
             <AuthInput
               className="form-control"
-              pattern={{alternate_phone:mobilePattern,pin_code:'[0-9]{6}',pan:'[A-Za-z]{5}[0-9]{4}[A-Za-z]',gst:'[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][A-Za-z0-9]'}[key as 'alternate_phone']}
+              inputMode={registration && ['alternate_phone', 'pin_code'].includes(key) ? 'numeric' : undefined}
+              pattern={{alternate_phone:registration ? '[6-9][0-9]{9}' : mobilePattern,pin_code:'[0-9]{6}',pan:'[A-Za-z]{5}[0-9]{4}[A-Za-z]',gst:'[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][A-Za-z0-9]'}[key as 'alternate_phone']}
               maxLength={key === 'address' ? 2000 : key === 'pin_code' ? 6 : key === 'alternate_phone' ? 25 : 80}
               value={value[key] || ''}
-              onChange={(e) => onChange({ ...value, [key]: e.target.value })}
+              onChange={(e) => onChange({ ...value, [key]: registration ? registrationValue(key, e.target.value, value[key]) : e.target.value })}
             />
           </Field>
         ))}
@@ -90,7 +94,6 @@ export function ProfileFields({
   );
 }
 export function Registration({ onClose }: { onClose: () => void }) {
-  const [showPassword, setShowPassword] = useState(false);
   const [categories, setCategories] = useState(['4W']);
   const [form, setForm] = useState({
       name: '',
@@ -137,6 +140,10 @@ export function Registration({ onClose }: { onClose: () => void }) {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (form.username.includes('@') && form.username.toLowerCase() !== form.email.toLowerCase()) {
+                  setError('A username containing @ must match your email address.');
+                  return;
+                }
                 setBusy(true);
                 setError('');
                 try {
@@ -166,29 +173,30 @@ export function Registration({ onClose }: { onClose: () => void }) {
                       <AuthInput
                         required
                         className="form-control"
+                        revealable={k === 'password'}
                         type={
                           k === 'password'
-                            ? (showPassword ? 'text' : 'password')
+                            ? 'password'
                             : k === 'email'
                               ? 'email'
                               : 'text'
                         }
                         autoComplete={{username:'username',email:'email',phone:'tel',password:'new-password'}[k]}
-                        inputMode={k === 'phone' ? 'tel' : undefined}
-                        title={k === 'phone' ? 'Enter a 10-digit Indian mobile number, optionally starting with +91.' : k === 'username' ? 'Use 3?160 letters, numbers, or _.@+-.' : undefined}
-                        pattern={k === 'phone' ? mobilePattern : k === 'username' ? '[A-Za-z0-9_.@\\+\\-]{3,160}' : undefined}
+                        inputMode={k === 'phone' ? 'numeric' : undefined}
+                        title={k === 'phone' ? 'Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9.' : k === 'username' ? 'Use 3 to 160 letters, numbers, or _.@+-.' : undefined}
+                        pattern={k === 'phone' ? '[6-9][0-9]{9}' : k === 'username' ? '[A-Za-z0-9_.@\\+\\-]{3,160}' : undefined}
                         minLength={k === 'password' ? 12 : undefined}
                         maxLength={k === 'password' ? 128 : k === 'email' ? 254 : 160}
                         value={form[k as keyof typeof form]}
                         onChange={(e) =>
-                          setForm({ ...form, [k]: e.target.value })
+                          setForm({ ...form, [k]: registrationValue(k, e.target.value, form[k as keyof typeof form]) })
                         }
                       />
                     </Field>
                   ))}
-                  <button type="button" className="btn btn-link btn-sm" aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide password' : 'Show password'}</button>
                 </div>
                 <ProfileFields
+                  registration
                   section="contact"
                   value={profile}
                   onChange={setProfile}
@@ -202,10 +210,11 @@ export function Registration({ onClose }: { onClose: () => void }) {
                     required
                     maxLength={160}
                     pattern=".*\S.*" value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => setForm({ ...form, name: registrationValue('name', e.target.value, form.name) })}
                   />
                 </Field>
                 <ProfileFields
+                  registration
                   section="basic"
                   value={profile}
                   onChange={setProfile}
@@ -219,6 +228,7 @@ export function Registration({ onClose }: { onClose: () => void }) {
               <section className="form-card">
                 <h3>KYC / Documents</h3>
                 <ProfileFields
+                  registration
                   section="identity"
                   value={profile}
                   onChange={setProfile}
@@ -231,6 +241,7 @@ export function Registration({ onClose }: { onClose: () => void }) {
               <section className="form-card">
                 <h3>GST Info</h3>
                 <ProfileFields
+                  registration
                   section="gst"
                   value={profile}
                   onChange={setProfile}

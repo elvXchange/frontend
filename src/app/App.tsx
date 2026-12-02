@@ -1,3 +1,6 @@
+import { BuyerRoom } from '../features/auctions/BuyerRoom';
+import { roomBidAllowed } from '../features/auctions/room-lots';
+import { BuyerLive } from '../features/auctions/BuyerLive';
 import { apiBaseUrl, apiUrl } from '../shared/api';
 import { scheduleAuction } from '../features/auctions/schedule-auction';
 import {
@@ -15,6 +18,8 @@ import '@fontsource/montserrat/latin-800.css';
 import '../styles/style.css';
 import '../styles/theme.css';
 import '../styles/responsive.css';
+import '../styles/buyer-live.css';
+import '../styles/buyer-room.css';
 import {
   closedSearch,
   closedFields,
@@ -148,7 +153,11 @@ export default function App() {
   const restrictedWorkspace = user?.role === 'ACCOUNTS' || user?.role === 'BACKEND_OPERATIONS';
   const isAdmin = !!user && user.role !== 'BUYER',
     now = tick + offset;
+  const [savedEvents, setSavedEvents] = useState<string[]>([]);
+  const [savedOnly, setSavedOnly] = useState(false);
   function clearSessionView() {
+    setSavedEvents([]);
+    setSavedOnly(false);
     generation.current++;
     reviewedEntries.current.clear();
     requests.current = {};
@@ -661,8 +670,11 @@ export default function App() {
     page,
     Math.max(1, Math.ceil(rows.length / pageSize)),
   );
+  const buyerLive = user.role === 'BUYER' && section === 'auctions' && tab === 'LIVE' && !selected;
+  const buyerRoom = user.role === 'BUYER' && section === 'auctions' && tab === 'LIVE' && !!selected;
+  const Shell = buyerLive || buyerRoom ? 'div' : React.Fragment;
   return (
-    <>
+    <Shell {...(buyerLive || buyerRoom ? { className: 'buyer-live' } : {})}>
       <header className={'site-header ' + (mobileMenu ? 'mobile-open' : '')}>
         <button
           className="brand-button"
@@ -697,6 +709,7 @@ export default function App() {
                   {s[0] + s.slice(1).toLowerCase()} Auctions
                 </button>
               ))}
+              {buyerLive && <button aria-pressed={savedOnly} onClick={e=>{setSavedOnly(!savedOnly);e.currentTarget.closest('details')?.removeAttribute('open')}}>Saved auctions ({savedEvents.length})</button>}
             </div>
           </details>}
           {user.role === 'ADMIN' && (
@@ -829,7 +842,7 @@ export default function App() {
             {notice}
           </div>
         )}
-        {section === 'operations' ? (
+        {buyerLive ? <BuyerLive auctions={auctions} now={now} enter={enterAuction} refresh={refresh} loading={loading} busy={busy} saved={savedEvents} savedOnly={savedOnly} clearSavedFilter={()=>setSavedOnly(false)} toggle={id=>setSavedEvents(ids=>ids.includes(id)?ids.filter(x=>x!==id):[...ids,id])}/> : section === 'operations' ? (
           operationsForUser(user).some(([label]) => label === operationPage) ? (
             <OperationsPage onScheduled={refresh}
               key={operationPage}
@@ -855,6 +868,17 @@ export default function App() {
           <BlockList
             mode={userStatus as 'SSB' | 'ASB'}
             onUser={setUserDetails}
+          />
+        ) : buyerRoom && detail && detail.auction.id === selected && detail.auction.status === 'LIVE' ? (
+          <BuyerRoom key={selected} detail={detail} user={user} now={now}
+            busy={busy} loading={loading} back={() => navigate('auctions', 'LIVE')}
+            refresh={refresh} interval={refreshSeconds} setInterval={setRefreshSeconds}
+            amounts={amounts} setAmount={(id, value) => setAmounts(old => ({ ...old, [id]: value }))}
+            auto={autoModes} setAuto={(id, value) => setAutoModes(old => ({ ...old, [id]: value }))}
+            review={(lot, amount, auto) => setPendingBid({ lot, amount, auto })}
+            multiple={multipleBids}
+            watch={lot => void action(() => api('/lots/' + lot.id + '/watchlist', 'PUT', { watched: !lot.watched }), 'Watchlist updated.')}
+            stop={lot => void action(() => api('/lots/' + lot.id + '/auto/stop', 'POST'), 'Automatic bidding stopped.')}
           />
         ) : selected ? (
           <>
@@ -2170,6 +2194,16 @@ export default function App() {
           onConfirm={() => {
             const bid = pendingBid;
             setPendingBid(null);
+            if (buyerRoom) {
+              const lot = detail?.lots.find(l => l.id === bid.lot.id);
+              if (!lot || !detail || !roomBidAllowed(detail.auction, lot, user, Date.now() + offset) ||
+                bid.amount < (lot.current_bid === null ? lot.starting_price : lot.current_bid + lot.increment) ||
+                (bid.amount - lot.starting_price) % lot.increment !== 0 ||
+                (bid.auto && (lot.show_current_price === false || !!lot.max_bids))) {
+                setError('The lot changed. Review the current bid details before bidding.');
+                return;
+              }
+            }
             void confirmBid(bid);
           }}
         />
@@ -2240,6 +2274,6 @@ export default function App() {
           }}
         />
       )}
-    </>
+    </Shell>
   );
 }

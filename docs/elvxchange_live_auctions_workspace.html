@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELVXCHANGE — Live Auctions | Buyer Workspace</title>
+  
+  <!-- Google Fonts: Inter for crisp architectural UI & JetBrains Mono for tabular clocks/timers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              forest: '#0E3B2E',
+              forestHover: '#144D3D',
+              emerald: '#1F8E61',
+              emeraldBright: '#28B479',
+              sageTint: '#EDF4F0',
+              sageBorder: '#D2E3DA',
+              canvas: '#F7F9F8',
+              subbar: '#F4F7F5',
+              hairline: '#E2EAE6',
+              rowHover: '#F4F8F6',
+              ink: '#0F241D',
+              muted: '#5C7269',
+              subtle: '#7D9189',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base architectural styling: zero gradients, zero heavy shadows, crisp hairlines */
+    body {
+      background-color: #F7F9F8;
+      color: #0F241D;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle pulse for the live connection dot */
+    @keyframes pulse-emerald {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .animate-live-dot {
+      animation: pulse-emerald 2.2s ease-in-out infinite;
+    }
+
+    /* Refresh icon smooth spin */
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-refresh {
+      animation: spin-once 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F7F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8D6CF;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9FB5AB;
+    }
+
+    /* Slide-over drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Clean custom select styling */
+    select.minimal-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235C7269' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 13px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#EDF4F0] selection:text-[#0E3B2E]">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP NAVIGATION BAR (#0E3B2E Deep Forest Green)                     -->
+  <!-- ===================================================================== -->
+  <header class="bg-brand-forest text-white sticky top-0 z-30 border-b border-[#174E3E]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Left: Brand Wordmark & Primary Navigation -->
+      <div class="flex items-center gap-6 sm:gap-10">
+        <!-- Brand Mark: ELV (white) + X (#28B479) + CHANGE (white) -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center tracking-tight select-none group focus:outline-none" aria-label="ELVXCHANGE Home">
+          <span class="font-bold text-[19px] sm:text-[21px] tracking-[0.04em] text-white">ELV</span>
+          <span class="font-extrabold text-[22px] sm:text-[24px] text-brand-emeraldBright mx-[0.5px] leading-none transition-transform duration-200 group-hover:scale-105">X</span>
+          <span class="font-bold text-[19px] sm:text-[21px] tracking-[0.04em] text-white">CHANGE</span>
+        </a>
+
+        <!-- Navigation Dropdown: Events -->
+        <div class="relative" id="eventsMenuContainer">
+          <button
+            id="eventsMenuBtn"
+            type="button"
+            onclick="toggleDropdown('eventsDropdown')"
+            class="relative h-16 px-2 flex items-center gap-1.5 text-[13.5px] font-medium text-white/95 hover:text-white transition-colors focus:outline-none"
+          >
+            <span>Events</span>
+            <svg class="w-3.5 h-3.5 text-white/70 transition-transform duration-150" id="eventsChevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <!-- Active bottom accent indicator -->
+            <span class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-emeraldBright"></span>
+          </button>
+
+          <!-- Clean Dropdown Menu -->
+          <div id="eventsDropdown" class="hidden absolute left-0 mt-1 w-56 bg-white border border-brand-hairline rounded-md py-1.5 text-brand-ink z-40">
+            <div class="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-subtle">
+              Auction Workspaces
+            </div>
+            <button type="button" onclick="closeDropdowns(); showToast('Viewing Live Insurance Auctions')" class="w-full px-3.5 py-2 text-left text-[13px] font-medium bg-brand-sageTint/70 text-brand-forest flex items-center justify-between">
+              <span>Live Auctions</span>
+              <span class="text-[11px] font-mono font-semibold text-brand-emerald bg-white px-1.5 py-0.5 rounded border border-brand-sageBorder">7</span>
+            </button>
+            <button type="button" onclick="closeDropdowns(); showToast('Upcoming scheduled events: 3 tomorrow')" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover flex items-center justify-between transition-colors">
+              <span>Upcoming Events</span>
+              <span class="text-[11px] font-mono text-brand-muted">3</span>
+            </button>
+            <button type="button" onclick="closeDropdowns(); showToast('Viewing closed auction archives')" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover flex items-center justify-between transition-colors">
+              <span>Closed Auctions</span>
+              <span class="text-[11px] font-mono text-brand-muted">42</span>
+            </button>
+            <div class="my-1 border-t border-brand-hairline"></div>
+            <button type="button" onclick="closeDropdowns(); toggleWatchlistOnly()" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover flex items-center justify-between transition-colors">
+              <span>Saved Watchlist</span>
+              <span id="watchlistCountMenu" class="text-[11px] font-mono text-brand-emerald font-medium">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: User Profile Pill & Live IST Server Clock -->
+      <div class="flex items-center gap-4 sm:gap-7">
+        
+        <!-- Profile Dropdown -->
+        <div class="relative" id="profileMenuContainer">
+          <button
+            type="button"
+            onclick="toggleDropdown('profileDropdown')"
+            class="flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-white/5 transition-colors focus:outline-none text-left"
+          >
+            <!-- Soft Mint Circular Avatar Badge -->
+            <span class="w-8 h-8 rounded-full bg-[#DCE9E2] text-brand-forest font-semibold text-[13px] flex items-center justify-center shrink-0">
+              L
+            </span>
+            <div class="hidden sm:block leading-tight">
+              <div class="flex items-center gap-1 text-[13px] font-medium text-white">
+                <span>Profile</span>
+                <svg class="w-3 h-3 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <div class="text-[11.5px] text-white/65 font-normal">leo</div>
+            </div>
+          </button>
+
+          <!-- Profile Menu -->
+          <div id="profileDropdown" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-brand-hairline rounded-md py-1.5 text-brand-ink z-40">
+            <div class="px-3.5 py-2 border-b border-brand-hairline">
+              <p class="text-[13px] font-semibold text-brand-ink">Leo · Buyer Account</p>
+              <p class="text-[11px] text-brand-muted">Verified Insurance Bidder</p>
+            </div>
+            <button type="button" onclick="closeDropdowns(); showToast('Bidding limit: ₹45,00,000 available')" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover transition-colors">
+              EMD & Bidding Limits
+            </button>
+            <button type="button" onclick="closeDropdowns(); showToast('All 7 active auctions unlocked')" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-ink hover:bg-brand-rowHover transition-colors">
+              Workspace Preferences
+            </button>
+            <div class="my-1 border-t border-brand-hairline"></div>
+            <button type="button" onclick="closeDropdowns(); showToast('Session locked safely')" class="w-full px-3.5 py-2 text-left text-[13px] text-brand-muted hover:text-brand-ink hover:bg-brand-rowHover transition-colors">
+              Sign out
+            </button>
+          </div>
+        </div>
+
+        <!-- Vertical Hairline Divider -->
+        <div class="h-7 w-[1px] bg-white/15 hidden sm:block"></div>
+
+        <!-- Live Server Clock (IST) -->
+        <div class="text-right leading-tight select-none">
+          <div class="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60">
+            SERVER TIME · IST
+          </div>
+          <div id="serverClock" class="font-mono text-[14px] sm:text-[15px] font-semibold text-white tabular-nums tracking-tight mt-0.5">
+            17:14:56
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SUB-HEADER BREADCRUMB BAR (#F4F7F5 with 1px bottom border)         -->
+  <!-- ===================================================================== -->
+  <div class="bg-brand-subbar border-b border-brand-hairline">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-10 flex items-center justify-between gap-4 text-[11px]">
+      <!-- Breadcrumb Trail -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-medium uppercase tracking-[0.08em] text-brand-muted truncate">
+        <span class="hover:text-brand-ink transition-colors cursor-pointer" onclick="resetAllFilters()">INSURANCE AUCTIONS</span>
+        <span class="text-brand-subtle">/</span>
+        <span class="text-brand-ink font-semibold">BUYER WORKSPACE</span>
+      </nav>
+
+      <!-- Live Connection Indicator -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-hairline text-[11px] font-medium text-brand-emerald">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright animate-live-dot"></span>
+          <span>Live updates connected</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN WORKSPACE CONTAINER                                           -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-8 py-7 sm:py-9">
+
+    <!-- REFINED ARCHITECTURAL WORKSPACE HEADER -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-emerald mb-1.5">
+          YOUR AUCTION WORKSPACE
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-brand-ink leading-tight">
+            Live Auctions
+          </h1>
+          <span id="activeHeaderBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-brand-emerald text-[12px] font-medium tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+            <span id="activeCountLabel">7 Active</span>
+          </span>
+        </div>
+        <p class="text-[13.5px] text-brand-muted mt-1.5 max-w-2xl">
+          Browse by auction status, seller, location and vehicle category.
+        </p>
+      </div>
+
+      <!-- Right Controls: Segmented View Switcher & Refresh Action -->
+      <div class="flex items-center gap-2.5 self-start sm:self-end">
+        <!-- Segmented Switcher: Table / Cards -->
+        <div class="inline-flex items-center bg-white border border-brand-hairline rounded-md p-0.5" role="group" aria-label="View mode">
+          <button
+            id="viewTableBtn"
+            type="button"
+            onclick="setViewMode('table')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium bg-brand-sageTint text-brand-forest transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span>Table</span>
+          </button>
+          <button
+            id="viewCardsBtn"
+            type="button"
+            onclick="setViewMode('cards')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium text-brand-muted hover:text-brand-ink transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Cards</span>
+          </button>
+        </div>
+
+        <!-- Subtle Refresh Button -->
+        <button
+          id="refreshBtn"
+          type="button"
+          onclick="triggerRefresh()"
+          title="Refresh live auction feed"
+          class="h-[34px] w-[34px] inline-flex items-center justify-center bg-white border border-brand-hairline rounded-md text-brand-muted hover:text-brand-forest hover:border-brand-sageBorder transition-colors focus:outline-none"
+        >
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. UNIFIED WORKSPACE CARD (Tabs + Quick Category Pills + Filters + Data) -->
+    <!-- =================================================================== -->
+    <div class="bg-white border border-brand-hairline rounded-lg overflow-hidden">
+
+      <!-- TOP TAB STRIP & QUICK CATEGORY PILLS -->
+      <div class="px-4 sm:px-6 border-b border-brand-hairline flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 lg:pt-0">
+        
+        <!-- Left Tab: Insurance (7) -->
+        <div class="flex items-center gap-6">
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="relative py-3.5 text-[13.5px] font-semibold text-brand-forest flex items-center gap-2 focus:outline-none"
+          >
+            <span>Insurance</span>
+            <span id="tabCountBadge" class="text-[11.5px] font-mono font-medium px-2 py-0.5 rounded-full bg-brand-sageTint text-brand-emerald border border-brand-sageBorder tabular-nums">
+              7
+            </span>
+            <span class="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-forest"></span>
+          </button>
+        </div>
+
+        <!-- Right: Instant Vehicle Category Quick-Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-3 lg:pb-0 no-scrollbar" role="tablist" aria-label="Vehicle categories">
+          <span class="text-[11px] font-medium uppercase tracking-[0.06em] text-brand-subtle mr-1.5 hidden sm:inline">Category:</span>
+          <div id="categoryPillsContainer" class="flex items-center gap-1.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- UNIFIED FILTER & SEARCH TOOLBAR -->
+      <div class="px-4 sm:px-6 py-3.5 bg-[#FAFDFB] border-b border-brand-hairline flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        
+        <!-- Unified Search Input with '/' shortcut -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-brand-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search auction, insurer or location..."
+            oninput="handleFilterChange()"
+            class="w-full h-9 pl-10 pr-14 bg-white border border-brand-hairline rounded-md text-[13px] text-brand-ink placeholder:text-brand-subtle focus:outline-none focus:border-brand-emerald transition-colors"
+          />
+          <!-- Clear button or '/' keyboard hint -->
+          <button
+            id="clearSearchBtn"
+            type="button"
+            onclick="clearSearch()"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-brand-muted hover:text-brand-ink px-1.5 py-0.5 rounded bg-brand-subbar"
+          >
+            Esc
+          </button>
+          <kbd id="searchShortcutHint" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-brand-subtle bg-brand-subbar border border-brand-hairline rounded pointer-events-none">
+            /
+          </kbd>
+        </div>
+
+        <!-- Right Inline Dropdowns: Sellers & Locations + Reset -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          
+          <!-- Sellers Dropdown -->
+          <div class="relative flex-1 sm:flex-initial">
+            <label for="sellerFilter" class="sr-only">Sellers</label>
+            <select
+              id="sellerFilter"
+              onchange="handleFilterChange()"
+              class="minimal-select w-full sm:w-auto min-w-[165px] h-9 pl-3 pr-8 bg-white border border-brand-hairline rounded-md text-[13px] text-brand-ink focus:outline-none focus:border-brand-emerald cursor-pointer transition-colors"
+            >
+              <option value="All">Sellers: All</option>
+              <option value="[DEMO] Workspace Insurance">Sellers: [DEMO] Workspace Ins.</option>
+            </select>
+          </div>
+
+          <!-- Locations Dropdown -->
+          <div class="relative flex-1 sm:flex-initial">
+            <label for="locationFilter" class="sr-only">Locations</label>
+            <select
+              id="locationFilter"
+              onchange="handleFilterChange()"
+              class="minimal-select w-full sm:w-auto min-w-[165px] h-9 pl-3 pr-8 bg-white border border-brand-hairline rounded-md text-[13px] text-brand-ink focus:outline-none focus:border-brand-emerald cursor-pointer transition-colors"
+            >
+              <option value="All">Locations: All</option>
+              <option value="Jaipur">Location: Jaipur</option>
+              <option value="Lucknow">Location: Lucknow</option>
+              <option value="Delhi">Location: Delhi</option>
+              <option value="Pune">Location: Pune</option>
+              <option value="Mumbai">Location: Mumbai</option>
+              <option value="Chandigarh">Location: Chandigarh</option>
+              <option value="Bengaluru">Location: Bengaluru</option>
+            </select>
+          </div>
+
+          <!-- Reset Link (Visible only when filters are active) -->
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            onclick="resetAllFilters()"
+            class="hidden h-9 px-3 text-[12.5px] font-medium text-brand-emerald hover:text-brand-forest hover:bg-brand-sageTint rounded-md transition-colors items-center gap-1"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 5A. LUXURY MINIMALIST AUCTION TABLE VIEW                          -->
+      <!-- ================================================================= -->
+      <div id="tableViewContainer" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[880px]">
+          <thead>
+            <tr class="bg-[#F9FBFA] border-b border-brand-hairline text-[11px] font-semibold uppercase tracking-[0.07em] text-brand-muted select-none">
+              <th class="py-3.5 pl-6 pr-4 cursor-pointer hover:text-brand-ink transition-colors" onclick="toggleSort('title')">
+                <div class="inline-flex items-center gap-1.5">
+                  <span>EVENT / CUG</span>
+                  <span id="sortIconTitle" class="text-brand-subtle text-[10px]">↕</span>
+                </div>
+              </th>
+              <th class="py-3.5 px-4">CATEGORY</th>
+              <th class="py-3.5 px-4">LOCATION</th>
+              <th class="py-3.5 px-4 cursor-pointer hover:text-brand-ink transition-colors" onclick="toggleSort('closing')">
+                <div class="inline-flex items-center gap-1.5">
+                  <span>CLOSING TIME (IST)</span>
+                  <span id="sortIconClosing" class="text-brand-subtle text-[10px]">↕</span>
+                </div>
+              </th>
+              <th class="py-3.5 px-4">INVENTORY &amp; BIDS</th>
+              <th class="py-3.5 px-4">STATUS</th>
+              <th class="py-3.5 pl-4 pr-6 text-right">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="auctionTableBody" class="divide-y divide-[#EDF2EF] text-[13.5px]">
+            <!-- Rows injected via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 5B. ARCHITECTURAL CARDS VIEW (Optional Toggle)                    -->
+      <!-- ================================================================= -->
+      <div id="cardsViewContainer" class="hidden p-4 sm:p-6 bg-[#FAFDFB]">
+        <div id="auctionCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Cards injected via JavaScript -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- EMPTY STATE (Shown if filters match 0 auctions)                   -->
+      <!-- ================================================================= -->
+      <div id="emptyStateContainer" class="hidden py-16 px-4 text-center">
+        <div class="w-11 h-11 rounded-full bg-brand-sageTint border border-brand-sageBorder text-brand-emerald flex items-center justify-center mx-auto mb-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h3 class="text-[15px] font-semibold text-brand-ink">No matching live auctions</h3>
+        <p class="text-[13px] text-brand-muted mt-1 max-w-sm mx-auto">
+          No active insurance auctions match your current search or category filters.
+        </p>
+        <button
+          type="button"
+          onclick="resetAllFilters()"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-forest text-white text-[12.5px] font-medium hover:bg-brand-forestHover transition-colors"
+        >
+          Clear all filters
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 6A. MINIMALIST TABLE FOOTER                                       -->
+      <!-- ================================================================= -->
+      <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-brand-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-brand-muted">
+        
+        <!-- Left: Rows per page -->
+        <div class="flex items-center gap-2">
+          <span>Rows</span>
+          <select
+            id="rowsPerPage"
+            onchange="showToast('Display density set to ' + this.value + ' rows')"
+            class="minimal-select h-8 pl-2.5 pr-7 bg-white border border-brand-hairline rounded text-[12.5px] font-medium text-brand-ink focus:outline-none focus:border-brand-emerald cursor-pointer"
+          >
+            <option value="50" selected>50</option>
+            <option value="25">25</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+
+        <!-- Center: Showing summary -->
+        <div id="paginationSummary" class="tabular-nums text-brand-muted">
+          Showing 1–7 of 7 auctions
+        </div>
+
+        <!-- Right: Pagination Controls -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled
+            aria-label="Previous page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-hairline bg-[#FAFDFB] text-brand-subtle cursor-not-allowed"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            aria-current="page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-sageBorder bg-brand-sageTint text-brand-forest font-semibold tabular-nums"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            disabled
+            aria-label="Next page"
+            class="w-8 h-8 inline-flex items-center justify-center rounded border border-brand-hairline bg-[#FAFDFB] text-brand-subtle cursor-not-allowed"
+          >
+            →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6B. BRAND FOOTER                                                      -->
+  <!-- ===================================================================== -->
+  <footer class="mt-auto border-t border-brand-hairline bg-brand-subbar">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px]">
+      
+      <!-- Left: Monochrome/Subtle Wordmark -->
+      <div class="flex items-center tracking-tight select-none opacity-85">
+        <span class="font-bold text-[14px] tracking-[0.04em] text-brand-forest">ELV</span>
+        <span class="font-extrabold text-[15px] text-brand-emerald mx-[0.5px]">X</span>
+        <span class="font-bold text-[14px] tracking-[0.04em] text-brand-forest">CHANGE</span>
+      </div>
+
+      <!-- Center: Brand Pillars -->
+      <div class="text-[11px] font-medium uppercase tracking-[0.18em] text-brand-muted text-center">
+        RETHINK <span class="mx-2 text-brand-subtle">/</span> REVALUE <span class="mx-2 text-brand-subtle">/</span> REUSE
+      </div>
+
+      <!-- Right: IST Timezone Note -->
+      <div class="text-brand-muted">
+        All displayed auction times are IST.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 7. QUICK AUCTION PREVIEW SLIDE-OVER DRAWER                            -->
+  <!-- ===================================================================== -->
+  <div id="auctionDrawerOverlay" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <!-- Subtle translucent backdrop -->
+    <div id="drawerBackdrop" onclick="closeAuctionDrawer()" class="drawer-backdrop fixed inset-0 bg-[#0E3B2E]/20 opacity-0"></div>
+    
+    <!-- Right Slide-Over Panel (1px hairline border, zero heavy shadow) -->
+    <aside id="drawerPanel" class="drawer-panel fixed top-0 right-0 bottom-0 w-full max-w-lg bg-white border-l border-brand-hairline flex flex-col translate-x-full">
+      
+      <!-- Drawer Header -->
+      <div class="px-6 py-5 border-b border-brand-hairline flex items-start justify-between gap-4 bg-[#FAFDFB]">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[11px] font-semibold text-brand-emerald">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright animate-live-dot"></span>
+              LIVE AUCTION
+            </span>
+            <span id="drawerCategoryBadge" class="px-2 py-0.5 rounded bg-white border border-brand-hairline text-[11px] font-semibold text-brand-forest">
+              2W
+            </span>
+          </div>
+          <h2 id="drawerTitle" class="text-[17px] font-semibold text-brand-ink leading-snug">
+            [DEMO FULL 2026-11-29] LIVE 2W - Jaipur
+          </h2>
+          <p id="drawerSubtitle" class="text-[12.5px] text-brand-muted mt-0.5">
+            [DEMO] Workspace Insurance 2W
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeAuctionDrawer()"
+          aria-label="Close preview"
+          class="w-8 h-8 rounded-md border border-brand-hairline bg-white text-brand-muted hover:text-brand-ink flex items-center justify-center transition-colors shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <!-- Live Countdown Banner -->
+        <div class="p-4 rounded-lg bg-brand-sageTint/75 border border-brand-sageBorder flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+              TIME REMAINING
+            </div>
+            <div id="drawerCountdown" class="font-mono text-[20px] font-semibold text-brand-forest tabular-nums mt-0.5">
+              2d 03:10:54
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-brand-muted">
+              ACTIVE ACTIVITY
+            </div>
+            <div id="drawerActivity" class="text-[13.5px] font-semibold text-brand-ink mt-0.5 tabular-nums">
+              12 vehicles · 14 bids
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule & Location Grid -->
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-subtle mb-2.5">
+            AUCTION SCHEDULE &amp; DETAILS
+          </h3>
+          <div class="border border-brand-hairline rounded-lg divide-y divide-brand-hairline text-[13px]">
+            <div class="px-4 py-3 flex items-center justify-between">
+              <span class="text-brand-muted">Location / Yard Hub</span>
+              <span id="drawerLocation" class="font-medium text-brand-ink">Jaipur</span>
+            </div>
+            <div class="px-4 py-3 flex items-center justify-between">
+              <span class="text-brand-muted">Start Time (IST)</span>
+              <span id="drawerStartTime" class="font-mono text-[12.5px] text-brand-ink">29 Nov 2026, 6:25 pm</span>
+            </div>
+            <div class="px-4 py-3 flex items-center justify-between">
+              <span class="text-brand-muted">Closing Time (IST)</span>
+              <span id="drawerClosingTime" class="font-mono text-[12.5px] font-medium text-brand-ink">2 Dec 2026, 8:25 pm</span>
+            </div>
+            <div class="px-4 py-3 flex items-center justify-between">
+              <span class="text-brand-muted">Seller / CUG</span>
+              <span id="drawerSeller" class="font-medium text-brand-ink">[DEMO] Workspace Insurance</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample Vehicle Lots Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-subtle">
+              INVENTORY SAMPLE (12 LOTS)
+            </h3>
+            <span class="text-[11.5px] text-brand-emerald font-medium">All lots inspected</span>
+          </div>
+          <div id="drawerLotsList" class="border border-brand-hairline rounded-lg divide-y divide-brand-hairline">
+            <!-- Sample lots generated dynamically based on category & city -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="px-6 py-4 border-t border-brand-hairline bg-[#FAFDFB] flex items-center justify-between gap-3">
+        <button
+          id="drawerWatchlistBtn"
+          type="button"
+          onclick="toggleCurrentDrawerWatchlist()"
+          class="h-10 px-4 rounded-md border border-brand-hairline bg-white text-[13px] font-medium text-brand-ink hover:bg-brand-rowHover transition-colors inline-flex items-center gap-2"
+        >
+          <span id="drawerWatchlistStar">☆</span>
+          <span id="drawerWatchlistText">Watchlist</span>
+        </button>
+
+        <button
+          id="launchRoomBtn"
+          type="button"
+          onclick="launchBiddingRoom()"
+          class="flex-1 h-10 px-5 rounded-md bg-brand-forest hover:bg-brand-forestHover text-white text-[13.5px] font-medium transition-colors inline-flex items-center justify-center gap-2"
+        >
+          <span>Launch Bidding Room</span>
+          <span>→</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 8. MINIMALIST TOAST NOTIFICATION (Replaces browser alerts cleanly)    -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // Authentic dataset matching the ELVXCHANGE Live Auctions Buyer Workspace
+    const AUCTIONS_DATA = [
+      {
+        id: 'auc-2w-jaipur',
+        title: '[DEMO FULL 2026-11-29] LIVE 2W - Jaipur',
+        subtitle: '[DEMO] Workspace Insurance 2W',
+        seller: '[DEMO] Workspace Insurance',
+        category: '2W',
+        location: 'Jaipur',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Hero Splendor Plus (2022)', reg: 'RJ-14-XX-4821', bids: 4 },
+          { lot: 'LOT-02', model: 'Honda Activa 6G (2023)', reg: 'RJ-14-XX-9104', bids: 6 },
+          { lot: 'LOT-03', model: 'Bajaj Pulsar 150 (2021)', reg: 'RJ-45-XX-2290', bids: 4 }
+        ]
+      },
+      {
+        id: 'auc-3w-lucknow',
+        title: '[DEMO FULL 2026-11-29] LIVE 3W - Lucknow',
+        subtitle: '[DEMO] Workspace Insurance 3W',
+        seller: '[DEMO] Workspace Insurance',
+        category: '3W',
+        location: 'Lucknow',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Bajaj RE Compact CNG (2022)', reg: 'UP-32-XX-7712', bids: 5 },
+          { lot: 'LOT-02', model: 'Piaggio Ape City Plus (2021)', reg: 'UP-32-XX-3109', bids: 5 },
+          { lot: 'LOT-03', model: 'Mahindra Treo Electric (2023)', reg: 'UP-32-XX-8840', bids: 4 }
+        ]
+      },
+      {
+        id: 'auc-4w-delhi',
+        title: '[DEMO FULL 2026-11-29] LIVE 4W - Delhi',
+        subtitle: '[DEMO] Workspace Insurance 4W',
+        seller: '[DEMO] Workspace Insurance',
+        category: '4W',
+        location: 'Delhi',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Maruti Suzuki Swift VXi (2022)', reg: 'DL-01-XX-5412', bids: 6 },
+          { lot: 'LOT-02', model: 'Hyundai Creta SX (2021)', reg: 'DL-08-XX-1934', bids: 5 },
+          { lot: 'LOT-03', model: 'Tata Nexon XZ+ (2023)', reg: 'DL-03-XX-6091', bids: 3 }
+        ]
+      },
+      {
+        id: 'auc-ce-pune',
+        title: '[DEMO FULL 2026-11-29] LIVE CE - Pune',
+        subtitle: '[DEMO] Workspace Insurance CE',
+        seller: '[DEMO] Workspace Insurance',
+        category: 'CE',
+        location: 'Pune',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'JCB 3DX Backhoe Loader (2021)', reg: 'MH-12-XX-8402', bids: 6 },
+          { lot: 'LOT-02', model: 'CAT 320D3 Excavator (2020)', reg: 'MH-14-XX-1129', bids: 5 },
+          { lot: 'LOT-03', model: 'CASE 770 EX Loader (2022)', reg: 'MH-12-XX-4903', bids: 3 }
+        ]
+      },
+      {
+        id: 'auc-cv-mumbai',
+        title: '[DEMO FULL 2026-11-29] LIVE CV - Mumbai',
+        subtitle: '[DEMO] Workspace Insurance CV',
+        seller: '[DEMO] Workspace Insurance',
+        category: 'CV',
+        location: 'Mumbai',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Tata Ace Gold Diesel (2022)', reg: 'MH-01-XX-9921', bids: 5 },
+          { lot: 'LOT-02', model: 'Ashok Leyland Dost+ (2021)', reg: 'MH-04-XX-4410', bids: 5 },
+          { lot: 'LOT-03', model: 'Eicher Pro 2049 (2023)', reg: 'MH-43-XX-7182', bids: 4 }
+        ]
+      },
+      {
+        id: 'auc-fe-chandigarh',
+        title: '[DEMO FULL 2026-11-29] LIVE FE - Chandigarh',
+        subtitle: '[DEMO] Workspace Insurance FE',
+        seller: '[DEMO] Workspace Insurance',
+        category: 'FE',
+        location: 'Chandigarh',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Mahindra 575 DI XP Plus (2022)', reg: 'CH-01-XX-3092', bids: 6 },
+          { lot: 'LOT-02', model: 'Swaraj 744 FE Tractor (2021)', reg: 'PB-65-XX-8120', bids: 4 },
+          { lot: 'LOT-03', model: 'John Deere 5050D (2023)', reg: 'HR-03-XX-5519', bids: 4 }
+        ]
+      },
+      {
+        id: 'auc-mixed-bengaluru',
+        title: '[DEMO FULL 2026-11-29] LIVE Mixed - Bengaluru',
+        subtitle: '[DEMO] Workspace Insurance Mixed',
+        seller: '[DEMO] Workspace Insurance',
+        category: 'Mixed',
+        location: 'Bengaluru',
+        startTime: '29 Nov 2026, 6:25 pm',
+        closingTime: '2 Dec 2026, 8:25 pm',
+        vehicles: 12,
+        bids: 14,
+        status: 'LIVE',
+        sampleLots: [
+          { lot: 'LOT-01', model: 'Honda City ZX CVT (2022)', reg: 'KA-01-XX-7410', bids: 5 },
+          { lot: 'LOT-02', model: 'Royal Enfield Classic 350 (2023)', reg: 'KA-05-XX-2891', bids: 5 },
+          { lot: 'LOT-03', model: 'Mahindra Bolero Pik-Up (2021)', reg: 'KA-51-XX-6034', bids: 4 }
+        ]
+      }
+    ];
+
+    const CATEGORIES = ['All', '2W', '3W', '4W', 'CE', 'CV', 'FE', 'Mixed'];
+
+    // Application State
+    const state = {
+      selectedCategory: 'All',
+      selectedSeller: 'All',
+      selectedLocation: 'All',
+      searchQuery: '',
+      watchlistOnly: false,
+      watchlistIds: new Set(),
+      viewMode: 'table', // 'table' | 'cards'
+      sortBy: null, // 'title' | 'closing' | null
+      sortDir: 'asc',
+      activeDrawerAuctionId: null,
+      // Live Server Time starting at 17:14:56 IST (in seconds from midnight)
+      serverSeconds: 17 * 3600 + 14 * 60 + 56,
+      // Live Countdown starting at 2d 03:10:54 (in seconds)
+      countdownSeconds: 2 * 86400 + 3 * 3600 + 10 * 60 + 54
+    };
+
+    // Format helpers
+    function formatServerTime(totalSec) {
+      const s = ((totalSec % 86400) + 86400) % 86400;
+      const hrs = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const secs = String(s % 60).padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function formatCountdown(totalSec) {
+      const s = Math.max(0, totalSec);
+      const days = Math.floor(s / 86400);
+      const hrs = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const secs = String(s % 60).padStart(2, '0');
+      return `${days}d ${hrs}:${mins}:${secs}`;
+    }
+
+    // Start live ticking clock & countdowns
+    function startLiveTimers() {
+      setInterval(() => {
+        state.serverSeconds += 1;
+        if (state.countdownSeconds > 0) {
+          state.countdownSeconds -= 1;
+        }
+
+        const clockEl = document.getElementById('serverClock');
+        if (clockEl) clockEl.textContent = formatServerTime(state.serverSeconds);
+
+        const formattedCountdown = formatCountdown(state.countdownSeconds);
+        document.querySelectorAll('[data-countdown]').forEach(el => {
+          el.textContent = formattedCountdown;
+        });
+
+        const drawerCountdownEl = document.getElementById('drawerCountdown');
+        if (drawerCountdownEl && state.activeDrawerAuctionId) {
+          drawerCountdownEl.textContent = formattedCountdown;
+        }
+      }, 1000);
+    }
+
+    // Render Category Quick-Filter Pills
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPillsContainer');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        const baseClasses = 'px-2.5 py-1 rounded text-[12px] font-medium transition-colors whitespace-nowrap focus:outline-none';
+        const activeClasses = isActive
+          ? 'bg-brand-forest text-white'
+          : 'bg-transparent text-brand-muted hover:text-brand-ink hover:bg-brand-sageTint/70';
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="${baseClasses} ${activeClasses}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategoryPills();
+      renderAuctions();
+    }
+
+    // Filter & Sort Data
+    function getFilteredAuctions() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let filtered = AUCTIONS_DATA.filter(item => {
+        if (state.watchlistOnly && !state.watchlistIds.has(item.id)) return false;
+        if (state.selectedCategory !== 'All' && item.category !== state.selectedCategory) return false;
+        if (state.selectedSeller !== 'All' && item.seller !== state.selectedSeller) return false;
+        if (state.selectedLocation !== 'All' && item.location !== state.selectedLocation) return false;
+
+        if (q) {
+          const haystack = `${item.title} ${item.subtitle} ${item.location} ${item.category} ${item.seller}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sortBy === 'title') {
+        filtered.sort((a, b) => {
+          const cmp = a.title.localeCompare(b.title);
+          return state.sortDir === 'asc' ? cmp : -cmp;
+        });
+      } else if (state.sortBy === 'closing') {
+        filtered.sort((a, b) => {
+          const cmp = a.location.localeCompare(b.location);
+          return state.sortDir === 'asc' ? cmp : -cmp;
+        });
+      }
+
+      return filtered;
+    }
+
+    // Main Render Function
+    function renderAuctions() {
+      const items = getFilteredAuctions();
+      const count = items.length;
+      const countdownStr = formatCountdown(state.countdownSeconds);
+
+      // Update counts & filter indicators
+      document.getElementById('activeCountLabel').textContent = `${count} Active`;
+      document.getElementById('tabCountBadge').textContent = count;
+      document.getElementById('paginationSummary').textContent =
+        count === 0 ? 'Showing 0 of 7 auctions' : `Showing 1–${count} of ${count} auction${count === 1 ? '' : 's'}`;
+
+      const hasActiveFilters =
+        state.selectedCategory !== 'All' ||
+        state.selectedSeller !== 'All' ||
+        state.selectedLocation !== 'All' ||
+        state.searchQuery.trim() !== '' ||
+        state.watchlistOnly;
+
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      if (hasActiveFilters) {
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('inline-flex');
+      } else {
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('inline-flex');
+      }
+
+      // Search clear / shortcut indicator
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const shortcutHint = document.getElementById('searchShortcutHint');
+      if (state.searchQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+        shortcutHint.classList.add('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        shortcutHint.classList.remove('hidden');
+      }
+
+      // Toggle Empty State vs Views
+      const tableContainer = document.getElementById('tableViewContainer');
+      const cardsContainer = document.getElementById('cardsViewContainer');
+      const emptyContainer = document.getElementById('emptyStateContainer');
+
+      if (count === 0) {
+        tableContainer.classList.add('hidden');
+        cardsContainer.classList.add('hidden');
+        emptyContainer.classList.remove('hidden');
+        return;
+      }
+
+      emptyContainer.classList.add('hidden');
+      if (state.viewMode === 'table') {
+        tableContainer.classList.remove('hidden');
+        cardsContainer.classList.add('hidden');
+      } else {
+        tableContainer.classList.add('hidden');
+        cardsContainer.classList.remove('hidden');
+      }
+
+      // Render Table Rows
+      const tbody = document.getElementById('auctionTableBody');
+      tbody.innerHTML = items.map(item => {
+        const isWatched = state.watchlistIds.has(item.id);
+        return `
+          <tr
+            onclick="openAuctionDrawer('${item.id}')"
+            class="group bg-white hover:bg-brand-rowHover transition-colors cursor-pointer relative"
+          >
+            <!-- EVENT / CUG -->
+            <td class="py-4 pl-6 pr-4 align-middle relative">
+              <!-- Subtle emerald edge indicator on row hover -->
+              <span class="absolute left-0 top-0 bottom-0 w-[2.5px] bg-brand-emerald opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              <div class="flex items-start gap-2.5">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); toggleWatchlist('${item.id}')"
+                  title="${isWatched ? 'Remove from watchlist' : 'Save to watchlist'}"
+                  class="mt-0.5 text-[14px] leading-none transition-colors ${isWatched ? 'text-brand-emerald' : 'text-brand-subtle/60 hover:text-brand-emerald'}"
+                >
+                  ${isWatched ? '★' : '☆'}
+                </button>
+                <div>
+                  <div class="font-semibold text-[13.5px] text-brand-ink group-hover:text-brand-forest transition-colors">
+                    ${item.title}
+                  </div>
+                  <div class="text-[12px] text-brand-muted mt-0.5">
+                    ${item.subtitle}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- CATEGORY -->
+            <td class="py-4 px-4 align-middle">
+              <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-brand-sageTint border border-brand-sageBorder text-[11.5px] font-semibold text-brand-forest">
+                ${item.category}
+              </span>
+            </td>
+
+            <!-- LOCATION -->
+            <td class="py-4 px-4 align-middle text-[13px] text-brand-ink font-medium">
+              <div class="inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-brand-subtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>${item.location}</span>
+              </div>
+            </td>
+
+            <!-- CLOSING TIME (IST) + Tooltip with Start Time -->
+            <td class="py-4 px-4 align-middle">
+              <div class="relative inline-block group/time">
+                <div class="text-[13px] font-medium text-brand-ink tabular-nums">
+                  ${item.closingTime}
+                </div>
+                <div class="font-mono text-[11.5px] font-medium text-brand-emerald tabular-nums mt-0.5" data-countdown>
+                  ${countdownStr}
+                </div>
+                <!-- Subtle Start Time Tooltip -->
+                <div class="pointer-events-none opacity-0 group-hover/time:opacity-100 transition-opacity absolute left-0 bottom-full mb-1.5 z-20 px-2.5 py-1.5 rounded bg-brand-forest text-white text-[11px] whitespace-nowrap">
+                  Started: <span class="font-mono">${item.startTime}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- INVENTORY & BIDS -->
+            <td class="py-4 px-4 align-middle tabular-nums">
+              <div class="text-[13px] font-semibold text-brand-ink">
+                ${item.vehicles} vehicles
+              </div>
+              <div class="text-[12px] text-brand-muted mt-0.5">
+                ${item.bids} bids
+              </div>
+            </td>
+
+            <!-- STATUS -->
+            <td class="py-4 px-4 align-middle">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[11px] font-semibold tracking-[0.04em] text-brand-emerald">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright"></span>
+                <span>LIVE</span>
+              </span>
+            </td>
+
+            <!-- ACTION -->
+            <td class="py-4 pl-4 pr-6 align-middle text-right">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openAuctionDrawer('${item.id}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-white border border-[#C6D7CF] text-[12.5px] font-medium text-brand-forest group-hover:bg-brand-forest group-hover:border-brand-forest group-hover:text-white transition-colors"
+              >
+                <span>Enter</span>
+                <span class="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Cards Grid
+      const cardsGrid = document.getElementById('auctionCardsGrid');
+      cardsGrid.innerHTML = items.map(item => {
+        const isWatched = state.watchlistIds.has(item.id);
+        return `
+          <article
+            onclick="openAuctionDrawer('${item.id}')"
+            class="group bg-white border border-brand-hairline hover:border-brand-emerald/60 rounded-lg p-5 flex flex-col justify-between transition-colors cursor-pointer"
+          >
+            <div>
+              <!-- Card Top Row -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-sageTint border border-brand-sageBorder text-[10.5px] font-semibold text-brand-emerald">
+                    <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright"></span>
+                    LIVE
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-brand-subbar border border-brand-hairline text-[11px] font-semibold text-brand-forest">
+                    ${item.category}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); toggleWatchlist('${item.id}')"
+                  class="text-[15px] ${isWatched ? 'text-brand-emerald' : 'text-brand-subtle hover:text-brand-emerald'}"
+                  title="Bookmark auction"
+                >
+                  ${isWatched ? '★' : '☆'}
+                </button>
+              </div>
+
+              <!-- Title & Subtitle -->
+              <h3 class="font-semibold text-[14.5px] text-brand-ink group-hover:text-brand-forest leading-snug">
+                ${item.title}
+              </h3>
+              <p class="text-[12px] text-brand-muted mt-1">
+                ${item.subtitle}
+              </p>
+
+              <!-- Metadata Grid -->
+              <div class="mt-4 pt-3.5 border-t border-[#EDF2EF] grid grid-cols-2 gap-3 text-[12px]">
+                <div>
+                  <span class="text-brand-subtle block text-[10.5px] uppercase tracking-[0.06em]">Location</span>
+                  <span class="font-medium text-brand-ink mt-0.5 block">${item.location}</span>
+                </div>
+                <div>
+                  <span class="text-brand-subtle block text-[10.5px] uppercase tracking-[0.06em]">Inventory</span>
+                  <span class="font-medium text-brand-ink mt-0.5 block tabular-nums">${item.vehicles} vehicles · ${item.bids} bids</span>
+                </div>
+                <div class="col-span-2">
+                  <span class="text-brand-subtle block text-[10.5px] uppercase tracking-[0.06em]">Closing (IST)</span>
+                  <div class="flex items-center justify-between mt-0.5">
+                    <span class="font-medium text-brand-ink tabular-nums">${item.closingTime}</span>
+                    <span class="font-mono text-[11.5px] font-medium text-brand-emerald tabular-nums" data-countdown>${countdownStr}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer CTA -->
+            <button
+              type="button"
+              onclick="event.stopPropagation(); openAuctionDrawer('${item.id}')"
+              class="mt-4 w-full py-2 px-3 rounded-md bg-brand-subbar group-hover:bg-brand-forest text-brand-forest group-hover:text-white border border-brand-hairline group-hover:border-brand-forest text-[12.5px] font-medium transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>Enter Auction Room</span>
+              <span>→</span>
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Filter handlers
+    function handleFilterChange() {
+      state.searchQuery = document.getElementById('searchInput').value;
+      state.selectedSeller = document.getElementById('sellerFilter').value;
+      state.selectedLocation = document.getElementById('locationFilter').value;
+      renderAuctions();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      state.searchQuery = '';
+      renderAuctions();
+    }
+
+    function resetAllFilters() {
+      state.selectedCategory = 'All';
+      state.selectedSeller = 'All';
+      state.selectedLocation = 'All';
+      state.searchQuery = '';
+      state.watchlistOnly = false;
+      state.sortBy = null;
+
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sellerFilter').value = 'All';
+      document.getElementById('locationFilter').value = 'All';
+      document.getElementById('sortIconTitle').textContent = '↕';
+      document.getElementById('sortIconClosing').textContent = '↕';
+
+      renderCategoryPills();
+      renderAuctions();
+    }
+
+    // Sorting handler
+    function toggleSort(column) {
+      if (state.sortBy === column) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortBy = column;
+        state.sortDir = 'asc';
+      }
+
+      document.getElementById('sortIconTitle').textContent =
+        state.sortBy === 'title' ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕';
+      document.getElementById('sortIconClosing').textContent =
+        state.sortBy === 'closing' ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕';
+
+      renderAuctions();
+    }
+
+    // View Mode Switcher ('table' | 'cards')
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const tableBtn = document.getElementById('viewTableBtn');
+      const cardsBtn = document.getElementById('viewCardsBtn');
+
+      if (mode === 'table') {
+        tableBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium bg-brand-sageTint text-brand-forest transition-colors';
+        cardsBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium text-brand-muted hover:text-brand-ink transition-colors';
+      } else {
+        cardsBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium bg-brand-sageTint text-brand-forest transition-colors';
+        tableBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium text-brand-muted hover:text-brand-ink transition-colors';
+      }
+      renderAuctions();
+    }
+
+    // Refresh Button Feedback
+    function triggerRefresh() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.remove('spin-refresh');
+      void icon.offsetWidth; // trigger reflow
+      icon.classList.add('spin-refresh');
+      showToast('Live auction feed synchronized');
+    }
+
+    // Watchlist Management
+    function toggleWatchlist(id) {
+      if (state.watchlistIds.has(id)) {
+        state.watchlistIds.delete(id);
+        showToast('Removed from saved watchlist');
+      } else {
+        state.watchlistIds.add(id);
+        showToast('Added to saved watchlist');
+      }
+      document.getElementById('watchlistCountMenu').textContent = state.watchlistIds.size;
+      if (state.activeDrawerAuctionId === id) {
+        updateDrawerWatchlistButton(id);
+      }
+      renderAuctions();
+    }
+
+    function toggleWatchlistOnly() {
+      state.watchlistOnly = !state.watchlistOnly;
+      renderAuctions();
+      showToast(state.watchlistOnly ? 'Filtering by saved watchlist' : 'Showing all live auctions');
+    }
+
+    // Slide-Over Auction Preview Drawer
+    function openAuctionDrawer(id) {
+      const item = AUCTIONS_DATA.find(a => a.id === id);
+      if (!item) return;
+
+      state.activeDrawerAuctionId = id;
+
+      document.getElementById('drawerCategoryBadge').textContent = item.category;
+      document.getElementById('drawerTitle').textContent = item.title;
+      document.getElementById('drawerSubtitle').textContent = item.subtitle;
+      document.getElementById('drawerCountdown').textContent = formatCountdown(state.countdownSeconds);
+      document.getElementById('drawerActivity').textContent = `${item.vehicles} vehicles · ${item.bids} bids`;
+      document.getElementById('drawerLocation').textContent = item.location;
+      document.getElementById('drawerStartTime').textContent = item.startTime;
+      document.getElementById('drawerClosingTime').textContent = item.closingTime;
+      document.getElementById('drawerSeller').textContent = item.seller;
+
+      // Render sample lots inside drawer
+      const lotsList = document.getElementById('drawerLotsList');
+      lotsList.innerHTML = item.sampleLots.map(lot => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3 text-[12.5px]">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-semibold text-brand-emerald">${lot.lot}</span>
+              <span class="font-medium text-brand-ink">${lot.model}</span>
+            </div>
+            <div class="font-mono text-[11px] text-brand-subtle mt-0.5">${lot.reg}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-brand-subbar border border-brand-hairline font-mono text-[11px] text-brand-muted tabular-nums">
+            ${lot.bids} bids
+          </span>
+        </div>
+      `).join('');
+
+      updateDrawerWatchlistButton(id);
+
+      const overlay = document.getElementById('auctionDrawerOverlay');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const panel = document.getElementById('drawerPanel');
+
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function updateDrawerWatchlistButton(id) {
+      const isWatched = state.watchlistIds.has(id);
+      document.getElementById('drawerWatchlistStar').textContent = isWatched ? '★' : '☆';
+      document.getElementById('drawerWatchlistStar').className = isWatched ? 'text-brand-emerald' : 'text-brand-muted';
+      document.getElementById('drawerWatchlistText').textContent = isWatched ? 'Saved' : 'Watchlist';
+    }
+
+    function toggleCurrentDrawerWatchlist() {
+      if (state.activeDrawerAuctionId) {
+        toggleWatchlist(state.activeDrawerAuctionId);
+      }
+    }
+
+    function closeAuctionDrawer() {
+      const overlay = document.getElementById('auctionDrawerOverlay');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const panel = document.getElementById('drawerPanel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        state.activeDrawerAuctionId = null;
+      }, 260);
+    }
+
+    function launchBiddingRoom() {
+      const item = AUCTIONS_DATA.find(a => a.id === state.activeDrawerAuctionId);
+      if (!item) return;
+      const btn = document.getElementById('launchRoomBtn');
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<span>Connecting to Bidding Room...</span>';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        closeAuctionDrawer();
+        showToast(`Entered live room: ${item.title}`);
+      }, 500);
+    }
+
+    // Header Dropdown Menus
+    function toggleDropdown(dropdownId) {
+      const target = document.getElementById(dropdownId);
+      const isHidden = target.classList.contains('hidden');
+      closeDropdowns();
+      if (isHidden) {
+        target.classList.remove('hidden');
+      }
+    }
+
+    function closeDropdowns() {
+      document.getElementById('eventsDropdown').classList.add('hidden');
+      document.getElementById('profileDropdown').classList.add('hidden');
+    }
+
+    // Click outside to close header dropdowns
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#eventsMenuContainer') && !e.target.closest('#profileMenuContainer')) {
+        closeDropdowns();
+      }
+    });
+
+    // Keyboard shortcuts: '/' focuses search, 'Escape' clears search or closes drawer
+    document.addEventListener('keydown', (e) => {
+      const searchInput = document.getElementById('searchInput');
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        closeDropdowns();
+        if (state.activeDrawerAuctionId) {
+          closeAuctionDrawer();
+        } else if (document.activeElement === searchInput && searchInput.value) {
+          clearSearch();
+        }
+      }
+    });
+
+    // Minimalist Toast System
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-md bg-brand-forest text-white text-[12.5px] font-medium border border-[#1E5C4A] transition-all duration-200 opacity-0 translate-y-2';
+      toast.innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-emeraldBright shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    // Initialize workspace on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      renderAuctions();
+      startLiveTimers();
+    });
+  </script>
+</body>
+</html>
