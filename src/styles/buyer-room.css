@@ -184,56 +184,6 @@ dialog.room-drawer {
   border-radius: 0;
   overflow-y: auto;
 }
-dialog.room-drawer.modal-slide-right {
-  animation: quick-bid-in 280ms ease-in-out both;
-}
-dialog.room-drawer.modal-slide-right::backdrop {
-  animation: quick-bid-backdrop-in 280ms ease-in-out both;
-}
-dialog.room-drawer.modal-slide-right[data-closing] {
-  animation-name: quick-bid-out;
-}
-dialog.room-drawer.modal-slide-right[data-closing]::backdrop {
-  animation-name: quick-bid-backdrop-out;
-}
-@keyframes quick-bid-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes quick-bid-out {
-  from {
-    transform: var(--modal-exit-transform, translateX(0));
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-@keyframes quick-bid-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes quick-bid-backdrop-out {
-  from {
-    opacity: var(--modal-exit-opacity, 1);
-  }
-  to {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  dialog.room-drawer.modal-slide-right,
-  dialog.room-drawer.modal-slide-right::backdrop {
-    animation: none;
-  }
-}
 .room-dialog .modal-heading {
   margin-bottom: 20px;
 }

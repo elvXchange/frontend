@@ -531,6 +531,56 @@ dialog {
 dialog::backdrop {
   background: #11251b66;
 }
+dialog.modal-slide-right {
+  animation: modal-slide-in 280ms ease-in-out both;
+}
+dialog.modal-slide-right::backdrop {
+  animation: modal-slide-backdrop-in 280ms ease-in-out both;
+}
+dialog.modal-slide-right[data-closing] {
+  animation-name: modal-slide-out;
+}
+dialog.modal-slide-right[data-closing]::backdrop {
+  animation-name: modal-slide-backdrop-out;
+}
+@keyframes modal-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes modal-slide-out {
+  from {
+    transform: var(--modal-exit-transform, translateX(0));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes modal-slide-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes modal-slide-backdrop-out {
+  from {
+    opacity: var(--modal-exit-opacity, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal-slide-right,
+  dialog.modal-slide-right::backdrop {
+    animation: none;
+  }
+}
 .user-editor-modal .form-card,
 .schedule-modal .form-card,
 .vehicle-editor-modal .form-card {

@@ -63,6 +63,7 @@ export function BuyerRoom(p: Props) {
     [copy, setCopy] = useState('');
   const [credit, setCredit] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState(false);
+  const [nextPanel, setNextPanel] = useState('');
   const pendingReview = useRef<Parameters<Props['review']> | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -545,14 +546,15 @@ export function BuyerRoom(p: Props) {
               ? 'room-dialog room-drawer'
               : 'room-dialog'
           }
-          slideRight={panel === 'bid'}
-          dismissOnBackdrop={panel === 'bid'}
-          closing={reviewing}
+          slideRight={['inspect', 'bid'].includes(panel)}
+          dismissOnBackdrop={['inspect', 'bid'].includes(panel)}
+          closing={reviewing || !!nextPanel}
           onClose={() => {
             const review = pendingReview.current;
             pendingReview.current = null;
             setReviewing(false);
-            open('');
+            open(nextPanel);
+            setNextPanel('');
             if (review) p.review(...review);
           }}
         >
@@ -637,7 +639,7 @@ export function BuyerRoom(p: Props) {
                       </button>
                       <button
                         disabled={!roomBidAllowed(a, lot, user, now) || p.busy}
-                        onClick={() => open('bid')}
+                        onClick={() => setNextPanel('bid')}
                       >
                         Bid Now →
                       </button>
