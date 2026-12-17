@@ -1,5 +1,29 @@
 # ELVXCHANGE workspace design
 
+## Staff workspace
+
+Authenticated Admin, Auction Manager, Accounts and Backend Operations pages use
+`src/styles/staff-workspace.css`, scoped to `.staff-workspace` in the application
+shell. The wrapper includes dialogs, so their presentation follows the staff
+workspace without changing buyer or public screens. Keep every staff selector
+inside this scope; do not change global theme rules to style a staff page.
+
+The current `elvxchange_live_auctions_workspace.html` supplies the staff reference:
+a 60px forest header, 1440px maximum content width, 32px desktop / 16px mobile
+gutters, 22–24px headings, white 12px panels, thin dividers and compact pill tabs.
+Reuse the existing local Inter and JetBrains Mono fonts. Preserve mobile card
+layouts for auction and user lists, and scroll wide vehicle/operations tables
+within their panels. Controls keep 44px touch targets on phones.
+
+Apply the appearance to existing components and controls. Bid history,
+participants and terms remain tabs. Preserve existing metric labels and
+calculations: closed vehicles with bids do not imply sales, and highest bids
+total is not total sale value. The prototype's sample records and extra controls
+are not application features. Role permissions, navigation, requests, validation,
+attachments and confirmation behavior remain owned by the existing components.
+
+## Buyer workspace
+
 The buyer Live Auctions page is the first implementation. Use the HTML reference in this directory for visual comparisons and the tokens in `src/styles/buyer-live.css` when adopting this design on another page.
 
 ## Palette

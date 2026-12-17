@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Countdown,
   Modal,
@@ -86,7 +86,10 @@ export function BuyerRoom(p: Props) {
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
-  const rows = roomRows(lots, status, quick, query, fuel, rc, sort),
+  const rows = useMemo(
+      () => roomRows(lots, status, quick, query, fuel, rc, sort),
+      [lots, status, quick, query, fuel, rc, sort],
+    ),
     pages = Math.max(1, Math.ceil(rows.length / size)),
     current = Math.min(page, pages),
     start = (current - 1) * size;
@@ -108,6 +111,15 @@ export function BuyerRoom(p: Props) {
     order('Lot order');
     paginate(1);
   }
+  const bidHistory = useMemo(() => {
+    const byLot = new Map<string, typeof bids>();
+    for (const bid of bids) {
+      const list = byLot.get(bid.lot_id) || [];
+      list.push(bid);
+      byLot.set(bid.lot_id, list);
+    }
+    return byLot;
+  }, [bids]);
   function history(list: typeof bids) {
     return list.length ? (
       <ul className="room-history">
@@ -212,7 +224,6 @@ export function BuyerRoom(p: Props) {
         <WorkflowCreditBanner
           onCredit={setCredit}
           insurer={a.insurer}
-          revision={p.detail.serverTime}
           enforced={!!a.enforce_limits}
         />
       </header>
@@ -239,9 +250,9 @@ export function BuyerRoom(p: Props) {
             value={p.interval}
             onChange={(e) => p.setInterval(+e.target.value)}
           >
-            {[0, 10, 20, 30].map((n) => (
+            {[-1, 0, 10, 20, 30].map((n) => (
               <option key={n} value={n}>
-                {n ? n + ' sec' : 'Manual'}
+                {n === -1 ? 'Auto' : n ? n + ' sec' : 'Manual'}
               </option>
             ))}
           </select>
@@ -626,7 +637,7 @@ export function BuyerRoom(p: Props) {
                       ))}
                     </dl>
                     <h4>Bid activity</h4>
-                    {history(bids.filter((b) => b.lot_id === id))}
+                    {history(bidHistory.get(id) || [])}
                     <div className="room-extra">
                       <button
                         disabled={p.busy}

@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { finishDialogClose } from './modal-motion';
+import { useClock } from '../clock';
 export type User = {
   id: string;
   name: string;
@@ -18,11 +19,7 @@ export type User = {
   categories?: string[];
   locations?: string[];
   role:
-    | 'ADMIN'
-    | 'BUYER'
-    | 'AUCTION_MANAGER'
-    | 'ACCOUNTS'
-    | 'BACKEND_OPERATIONS';
+    'ADMIN' | 'BUYER' | 'AUCTION_MANAGER' | 'ACCOUNTS' | 'BACKEND_OPERATIONS';
   assigned_insurers?: string[];
   permissions?: string[];
   status: string;
@@ -301,7 +298,8 @@ export function Modal({
     </dialog>
   );
 }
-export function Countdown({ until, now }: { until: string; now: number }) {
+export function Countdown({ until }: { until: string; now: number }) {
+  const now = useClock();
   const seconds = Math.max(0, Math.ceil((Date.parse(until) - now) / 1000));
   const h = Math.floor(seconds / 3600),
     m = Math.floor((seconds % 3600) / 60),

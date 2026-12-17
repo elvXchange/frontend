@@ -1,13 +1,26 @@
 import { BuyerRoom } from '../features/auctions/BuyerRoom';
 import { roomBidAllowed } from '../features/auctions/room-lots';
 import { BuyerLive } from '../features/auctions/BuyerLive';
-import { apiBaseUrl, apiUrl } from '../shared/api';
+import { apiBaseUrl, apiUrl, resources } from '../shared/api';
+import {
+  useResourceEffect,
+  useResourceLifecycle,
+} from '../shared/use-resource';
+import { Clock, useBoundaryTime, setClockOffset } from '../shared/clock';
 import { scheduleAuction } from '../features/auctions/schedule-auction';
 import {
   VehicleCommercial,
   WorkflowCreditBanner,
 } from '../features/workflow/operations-ui';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { io } from 'socket.io-client';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fontsource/montserrat/latin-400.css';
@@ -20,6 +33,7 @@ import '../styles/theme.css';
 import '../styles/responsive.css';
 import '../styles/buyer-live.css';
 import '../styles/buyer-room.css';
+import '../styles/staff-workspace.css';
 import {
   closedSearch,
   closedFields,
@@ -28,10 +42,22 @@ import {
   matchesVehicleView,
   initialVehicleView,
 } from '../features/auctions/search';
-import { WorkflowLotButton } from '../features/workflow/workflow';
+const LazyWorkflowLotButton = lazy(() =>
+  import('../features/workflow/workflow').then((module) => ({
+    default: module.WorkflowLotButton,
+  })),
+);
+function WorkflowLotButton(
+  props: React.ComponentProps<typeof LazyWorkflowLotButton>,
+) {
+  return (
+    <Suspense fallback={null}>
+      <LazyWorkflowLotButton {...props} />
+    </Suspense>
+  );
+}
 import { buyerPagePath } from '../features/auctions/buyer-navigation';
 import {
-  PublicAuctions,
   EventActions,
   VehicleThumbnail,
   BidConfirmation,
@@ -42,29 +68,22 @@ import {
 import {
   api,
   renewSession,
-  InventoryErrorReport,
   Brand,
   Field,
   Badge,
-  Modal,
   Countdown,
   rupees,
   date,
   paise,
-  localDate,
   type User,
   type Lot,
   type Auction,
-  type Bid,
   type Detail,
 } from '../shared/components/shared';
 import {
   Profile,
-  ProfileFields,
-  CategoryChecks,
   UserDetails,
   VehicleDetails,
-  Registration,
   FilePanel,
   BlockList,
   Participants,
@@ -72,9 +91,44 @@ import {
 } from '../features/users/core';
 
 import { Login } from '../features/auth/Login';
-import { UserForm } from '../features/users/UserForm';
-import { AuctionForm } from '../features/auctions/AuctionForm';
-import { OperationsPage } from '../features/workflow/OperationsPage';
+const LazyUserForm = lazy(() =>
+  import('../features/users/UserForm').then((module) => ({
+    default: module.UserForm,
+  })),
+);
+function UserForm(props: React.ComponentProps<typeof LazyUserForm>) {
+  return (
+    <Suspense fallback={null}>
+      <LazyUserForm {...props} />
+    </Suspense>
+  );
+}
+const LazyAuctionForm = lazy(() =>
+  import('../features/auctions/AuctionForm').then((module) => ({
+    default: module.AuctionForm,
+  })),
+);
+function AuctionForm(props: React.ComponentProps<typeof LazyAuctionForm>) {
+  return (
+    <Suspense fallback={null}>
+      <LazyAuctionForm {...props} />
+    </Suspense>
+  );
+}
+const LazyOperationsPage = lazy(() =>
+  import('../features/workflow/OperationsPage').then((module) => ({
+    default: module.OperationsPage,
+  })),
+);
+function OperationsPage(
+  props: React.ComponentProps<typeof LazyOperationsPage>,
+) {
+  return (
+    <Suspense fallback={<p role="status">Loading operation...</p>}>
+      <LazyOperationsPage {...props} />
+    </Suspense>
+  );
+}
 import {
   operationsForUser,
   operationPath,
@@ -119,7 +173,7 @@ export default function App() {
     [lotView, setLotView] = useState('ALL');
   const [autoModes, setAutoModes] = useState<Record<string, boolean>>({}),
     [searchField, setSearchField] = useState(''),
-    [refreshSeconds, setRefreshSeconds] = useState(10);
+    [refreshSeconds, setRefreshSeconds] = useState(-1);
 
   const [user, setUser] = useState<User | null>(null),
     [booting, setBooting] = useState(true);
@@ -136,29 +190,27 @@ export default function App() {
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
-    [connected, setConnected] = useState(false),
-    [loading, setLoading] = useState(false);
+    [connected, setConnected] = useState(false);
   const [userForm, setUserForm] = useState<User | 'new' | null>(null),
     [auctionForm, setAuctionForm] = useState<Detail | 'new' | null>(null);
   const [amounts, setAmounts] = useState<Record<string, string>>({}),
-    [tick, setTick] = useState(Date.now()),
     [offset, setOffset] = useState(0),
     [detailTab, setDetailTab] = useState('vehicles');
   const requests = useRef<Record<string, string>>({}),
-    generation = useRef(0),
     reviewedEntries = useRef(new Set<string>());
   const canManageEvents =
     user?.role !== 'BUYER' &&
     (user?.role === 'ADMIN' || !!user?.permissions?.includes('events'));
   const restrictedWorkspace = user?.role === 'ACCOUNTS' || user?.role === 'BACKEND_OPERATIONS';
   const isAdmin = !!user && user.role !== 'BUYER',
-    now = tick + offset;
+    now = useBoundaryTime(detail?.lots, offset);
   const [savedEvents, setSavedEvents] = useState<string[]>([]);
   const [savedOnly, setSavedOnly] = useState(false);
   function clearSessionView() {
+    resources.clear();
+    setRefreshSeconds(-1);
     setSavedEvents([]);
     setSavedOnly(false);
-    generation.current++;
     reviewedEntries.current.clear();
     requests.current = {};
     setOperationAuction(null);
@@ -176,34 +228,106 @@ export default function App() {
     setUsers([]);
     setAuctions([]);
   }
-  const refresh = useCallback(async () => {
-    if (!user || user.role === 'ACCOUNTS' || user.role === 'BACKEND_OPERATIONS') return;
-    const version = ++generation.current;
-    setLoading(true);
-    try {
-      const [list, u, d] = await Promise.all([
-        api<{ auctions: Auction[]; serverTime: string }>('/auctions'),
-        user.role === 'ADMIN' ? api<User[]>('/users') : Promise.resolve([]),
-        selected ? api<Detail>(`/auctions/${selected}`) : Promise.resolve(null),
-      ]);
-      if (version !== generation.current) return;
+  const [routeReady, setRouteReady] = useState(false);
+  useResourceLifecycle();
+  const accessKey = user
+    ? JSON.stringify([
+        user.id,
+        user.role,
+        user.permissions,
+        user.status,
+        user.categories,
+        user.locations,
+        user.assigned_insurers,
+        user.insurance_eligible,
+      ])
+    : '';
+  const previousAccess = useRef(accessKey);
+  useEffect(() => {
+    if (previousAccess.current && previousAccess.current !== accessKey) {
+      resources.clear();
+      if (user) resources.seed('/auth/me', user);
+    }
+    previousAccess.current = accessKey;
+  }, [accessKey]);
+  useResourceEffect<User>(
+    user ? '/auth/me' : null,
+    (value) => {
+      setUser((current) =>
+        JSON.stringify(current) === JSON.stringify(value) ? current : value,
+      );
+    },
+    (e) => setError(e.message),
+  );
+  const eligible = !!user && routeReady && !restrictedWorkspace;
+  const needsAuctions =
+    eligible &&
+    ((section === 'auctions' && !selected) ||
+      (section === 'operations' &&
+        ['Link Images', 'Payment MIS'].includes(operationPage)) ||
+      !!statusUser ||
+      !!userDetails ||
+      !!operationAuction);
+  const listResource = useResourceEffect<{
+    auctions: Auction[];
+    serverTime: string;
+  }>(
+    needsAuctions ? '/auctions' : null,
+    (list) => {
       setAuctions(list.auctions);
-      setUsers(u);
+      setOffset(
+        Date.parse(list.serverTime) - resources.snapshot('/auctions').updatedAt,
+      );
+    },
+    (e) => setError(e.message),
+    {
+      interval: section === 'auctions' && tab !== 'CLOSED' ? undefined : 0,
+      reset: () => setAuctions([]),
+    },
+  );
+  const usersResource = useResourceEffect<User[]>(
+    eligible &&
+      user.role === 'ADMIN' &&
+      section === 'users' &&
+      !['SSB', 'ASB'].includes(userStatus)
+      ? '/users'
+      : null,
+    setUsers,
+    (e) => setError(e.message),
+    { reset: () => setUsers([]) },
+  );
+  const detailResource = useResourceEffect<Detail>(
+    eligible && selected ? '/auctions/' + selected : null,
+    (d) => {
       setDetail(d);
+      setOffset(
+        Date.parse(d.serverTime) -
+          resources.snapshot('/auctions/' + d.auction.id).updatedAt,
+      );
       if (
-        d &&
-        user.role === 'BUYER' &&
+        user?.role === 'BUYER' &&
         d.auction.status !== 'CLOSED' &&
         !reviewedEntries.current.has(d.auction.id)
       )
         setEntryTerms(d);
-      setOffset(Date.parse(d?.serverTime || list.serverTime) - Date.now());
-    } catch (e) {
-      if (version === generation.current) setError((e as Error).message);
-    } finally {
-      if (version === generation.current) setLoading(false);
-    }
-  }, [user, selected]);
+    },
+    (e) => setError(e.message),
+    { reset: () => setDetail(null) },
+  );
+  const loading =
+    listResource.loading || usersResource.loading || detailResource.loading;
+  const refresh = useCallback(async () => {
+    resources.refreshActive();
+  }, []);
+  const afterWrite = useCallback(async () => {
+    resources.refreshInvalidated();
+  }, []);
+  useEffect(() => {
+    resources.setMode(refreshSeconds);
+  }, [refreshSeconds]);
+  useEffect(() => {
+    setClockOffset(offset);
+  }, [offset]);
   useEffect(() => {
     api<User>('/auth/me')
       .then(setUser)
@@ -223,20 +347,6 @@ export default function App() {
     window.addEventListener('session-ended', ended);
     return () => window.removeEventListener('session-ended', ended);
   }, []);
-  useEffect(() => {
-    const timer = setInterval(() => setTick(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    void refresh();
-    const timer = refreshSeconds
-      ? setInterval(() => void refresh(), refreshSeconds * 1000)
-      : undefined;
-    return () => {
-      clearInterval(timer);
-      generation.current++;
-    };
-  }, [refresh, refreshSeconds]);
   useEffect(() => {
     if (!user) return;
     const openAttachment = (event: MouseEvent) => {
@@ -274,14 +384,10 @@ export default function App() {
       withCredentials: true,
       ...(import.meta.env.VITE_PROXY_POLLING === '1' && { transports: ['polling'] }),
     });
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const onChange = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => void refresh(), 200);
-    };
+    const onChange = (change: { resources?: string[]; auctionId?: string }) => resources.changed(change);
     socket.on('connect', () => {
       setConnected(true);
-      onChange();
+      resources.setConnected(true);
     });
     let active = true;
     const reconnect = () => {
@@ -293,27 +399,28 @@ export default function App() {
     };
     socket.on('disconnect', (reason) => {
       setConnected(false);
+      resources.setConnected(false);
       if (reason === 'io server disconnect') reconnect();
     });
     socket.on('connect_error', (error) => {
       setConnected(false);
+      resources.setConnected(false);
       if (error.message === 'Please sign in.') reconnect();
     });
     socket.on('changed', onChange);
     const focus = () => {
-      void refresh();
       if (!socket.connected && !socket.active) socket.connect();
     };
     window.addEventListener('focus', focus);
     return () => {
-      clearTimeout(timer);
       document.removeEventListener('click', openAttachment);
       active = false;
       socket.disconnect();
+      resources.setConnected(false);
       setConnected(false);
       window.removeEventListener('focus', focus);
     };
-  }, [user, refresh]);
+  }, [accessKey]);
   useEffect(() => {
     setPage(1);
   }, [
@@ -330,6 +437,7 @@ export default function App() {
   useEffect(() => {
     const read = () => {
       const path = location.hash.slice(1);
+      setRouteReady(true);
       if (user?.role === 'BUYER' && buyerPagePath(path) !== path) {
         location.replace('#' + buyerPagePath(path));
         return;
@@ -350,7 +458,7 @@ export default function App() {
         /^\/events\/(live|upcoming|closed)-auction-details\/([a-f0-9-]+)$/i,
       );
       setQuery('');
-      setDetail(null);
+      setDetail(current => current?.auction.id === match?.[2] ? current : null);
       setMobileMenu(false);
       if (match) {
         setSection('auctions');
@@ -410,7 +518,6 @@ export default function App() {
     try {
       await work();
       setNotice(message);
-      await refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -503,7 +610,7 @@ export default function App() {
           ' failed or unconfirmed. Check bid history before retrying.',
       );
       if (failures.length) setError(failures.join(' | '));
-      await refresh();
+      await afterWrite();
     } finally {
       setBusy(false);
     }
@@ -560,13 +667,93 @@ export default function App() {
     setLotView(initialVehicleView(status, isAdmin));
     location.hash =
       '/events/' + status.toLowerCase() + '-auction-details/' + id;
-    setDetail(null);
+    setDetail(current => current?.auction.id === id ? current : null);
     setSelected(id);
     setDetailTab('vehicles');
     setAmounts({});
     setError('');
     setNotice('');
   }
+  const archiveStartTime = archiveSince(archive, now);
+  const compare = useCallback(
+    (a: unknown, b: unknown) => {
+      const key =
+        section === 'users' && (sortKey === 'title' || sortKey === 'ends_at')
+          ? 'name'
+          : sortKey;
+      const get = (v: unknown) =>
+        String((v as Record<string, unknown>)[key] || '');
+      return (
+        get(a).localeCompare(get(b), undefined, { numeric: true }) *
+        (sortDesc ? -1 : 1)
+      );
+    },
+    [section, sortKey, sortDesc],
+  );
+  const filteredAuctions = useMemo(
+    () =>
+      auctions
+        .filter(
+          (a) =>
+            a.status === tab &&
+            (!insurerFilter.length || insurerFilter.includes(a.insurer)) &&
+            (!locationFilter.length || locationFilter.includes(a.location)) &&
+            (!categoryFilter.length ||
+              categoryFilter.includes(a.category || '4W')) &&
+            (tab !== 'CLOSED' ||
+              Date.parse(a.closed_at || a.ends_at) >= archiveStartTime) &&
+            (tab === 'CLOSED'
+              ? !searchField || !query || closedSearch(a, searchField, query)
+              : [a.title, a.insurer, a.location]
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(query.toLowerCase())),
+        )
+        .sort(compare),
+    [
+      auctions,
+      tab,
+      insurerFilter,
+      locationFilter,
+      categoryFilter,
+      archiveStartTime,
+      searchField,
+      query,
+      compare,
+    ],
+  );
+  const filteredUsers = useMemo(
+    () =>
+      users
+        .filter(
+          (u) =>
+            matchesUserGroup(u, userStatus) &&
+            [u.name, u.username, u.email, u.phone]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        )
+        .sort(compare),
+    [users, userStatus, query, compare],
+  );
+  const visibleLots = useMemo(
+    () =>
+      (detail?.lots || []).filter(
+        (l) =>
+          matchesVehicleView(l, lotView, isAdmin) &&
+          [
+            l.registration,
+            l.make,
+            l.model,
+            l.metadata?.variant,
+            l.metadata?.loan_account_no,
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(vehicleSearch.toLowerCase()),
+      ),
+    [detail?.lots, lotView, isAdmin, vehicleSearch],
+  );
   if (booting)
     return (
       <div className="boot">
@@ -579,6 +766,7 @@ export default function App() {
       <Login
         onLogin={(u) => {
           clearSessionView();
+          resources.seed('/auth/me', u);
           setUser(u);
           setError('');
           setNotice('');
@@ -588,61 +776,6 @@ export default function App() {
         }}
       />
     );
-  const archiveStartTime = archiveSince(archive, now);
-  const compare = (a: unknown, b: unknown) => {
-    const key =
-      section === 'users' && (sortKey === 'title' || sortKey === 'ends_at')
-        ? 'name'
-        : sortKey;
-    const get = (v: unknown) =>
-      String((v as Record<string, unknown>)[key] || '');
-    return (
-      get(a).localeCompare(get(b), undefined, { numeric: true }) *
-      (sortDesc ? -1 : 1)
-    );
-  };
-  const filteredAuctions = auctions
-    .filter(
-      (a) =>
-        a.status === tab &&
-        (!insurerFilter.length || insurerFilter.includes(a.insurer)) &&
-        (!locationFilter.length || locationFilter.includes(a.location)) &&
-        (!categoryFilter.length ||
-          categoryFilter.includes(a.category || '4W')) &&
-        (tab !== 'CLOSED' ||
-          Date.parse(a.closed_at || a.ends_at) >= archiveStartTime) &&
-        (tab === 'CLOSED'
-          ? !searchField || !query || closedSearch(a, searchField, query)
-          : [a.title, a.insurer, a.location]
-              .join(' ')
-              .toLowerCase()
-              .includes(query.toLowerCase())),
-    )
-    .sort(compare);
-  const filteredUsers = users
-    .filter(
-      (u) =>
-        matchesUserGroup(u, userStatus) &&
-        [u.name, u.username, u.email, u.phone]
-          .join(' ')
-          .toLowerCase()
-          .includes(query.toLowerCase()),
-    )
-    .sort(compare);
-  const visibleLots = (detail?.lots || []).filter(
-    (l) =>
-      matchesVehicleView(l, lotView, isAdmin) &&
-      [
-        l.registration,
-        l.make,
-        l.model,
-        l.metadata?.variant,
-        l.metadata?.loan_account_no,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(vehicleSearch.toLowerCase()),
-  );
   const vehiclePageSafe = Math.min(
     vehiclePage,
     Math.max(1, Math.ceil(visibleLots.length / pageSize)),
@@ -672,9 +805,16 @@ export default function App() {
   );
   const buyerLive = user.role === 'BUYER' && section === 'auctions' && tab === 'LIVE' && !selected;
   const buyerRoom = user.role === 'BUYER' && section === 'auctions' && tab === 'LIVE' && !!selected;
-  const Shell = buyerLive || buyerRoom ? 'div' : React.Fragment;
+  const Shell = isAdmin || buyerLive || buyerRoom ? 'div' : React.Fragment;
+  const AuctionHero = isAdmin ? 'div' : React.Fragment;
   return (
-    <Shell {...(buyerLive || buyerRoom ? { className: 'buyer-live' } : {})}>
+    <Shell
+      {...(isAdmin
+        ? { className: 'staff-workspace' }
+        : buyerLive || buyerRoom
+          ? { className: 'buyer-live' }
+          : {})}
+    >
       <header className={'site-header ' + (mobileMenu ? 'mobile-open' : '')}>
         <button
           className="brand-button"
@@ -804,10 +944,7 @@ export default function App() {
         <div className="header-clock">
           <span>SERVER TIME · IST</span>
           <strong>
-            {new Date(now).toLocaleTimeString('en-IN', {
-              timeZone: 'Asia/Kolkata',
-              hour12: false,
-            })}
+            <Clock />
           </strong>
         </div>
       </header>
@@ -844,7 +981,7 @@ export default function App() {
         )}
         {buyerLive ? <BuyerLive auctions={auctions} now={now} enter={enterAuction} refresh={refresh} loading={loading} busy={busy} saved={savedEvents} savedOnly={savedOnly} clearSavedFilter={()=>setSavedOnly(false)} toggle={id=>setSavedEvents(ids=>ids.includes(id)?ids.filter(x=>x!==id):[...ids,id])}/> : section === 'operations' ? (
           operationsForUser(user).some(([label]) => label === operationPage) ? (
-            <OperationsPage onScheduled={refresh}
+            <OperationsPage onScheduled={afterWrite}
               key={operationPage}
               page={operationPage}
               auctions={auctions}
@@ -858,7 +995,7 @@ export default function App() {
         ) : section === 'profile' ? (
           <Profile
             user={user}
-            onUpdate={setUser}
+            onUpdate={value => { const updated = { ...user, ...value, permissions: user.permissions }; resources.seed('/auth/me', updated); setUser(updated); }}
             onSignedOut={() => {
               clearSessionView();
               setUser(null);
@@ -897,125 +1034,128 @@ export default function App() {
                 {user.role === 'BUYER' && (
                   <WorkflowCreditBanner
                     insurer={detail.auction.insurer}
-                    revision={detail.serverTime}
                     enforced={!!detail.auction.enforce_limits}
                   />
                 )}
-                <div className="page-heading">
-                  <div>
-                    <span className="eyebrow text-success">
-                      INSURANCE / AUCTION DETAILS
-                    </span>
-                    <h1>{detail.auction.title}</h1>
-                    <p>
-                      Auction #{detail.auction.auction_number} ·{' '}
-                      {detail.auction.insurer}{' '}
-                      <span className="text-muted">/</span>{' '}
-                      {detail.auction.location}
-                    </p>
-                  </div>
-                  <div className="heading-actions">
-                    <Badge
-                      status={
-                        detail.auction.cancelled_at
-                          ? 'CANCELLED'
-                          : detail.auction.status
-                      }
-                    />
-                    {isAdmin && (
-                      <EventActions
-                        auction={detail.auction}
-                        includeEnter={false}
-                        busy={busy}
-                        onEnter={() => openAuction(detail.auction.id)}
-                        onEdit={() => setAuctionForm(detail)}
-                        onAdd={() => setOperationAuction(detail.auction)}
-                        onDone={refresh}
+                <AuctionHero
+                  {...(isAdmin ? { className: 'staff-auction-hero' } : {})}
+                >
+                  <div className="page-heading">
+                    <div>
+                      <span className="eyebrow text-success">
+                        INSURANCE / AUCTION DETAILS
+                      </span>
+                      <h1>{detail.auction.title}</h1>
+                      <p>
+                        Auction #{detail.auction.auction_number} ·{' '}
+                        {detail.auction.insurer}{' '}
+                        <span className="text-muted">/</span>{' '}
+                        {detail.auction.location}
+                      </p>
+                    </div>
+                    <div className="heading-actions">
+                      <Badge
+                        status={
+                          detail.auction.cancelled_at
+                            ? 'CANCELLED'
+                            : detail.auction.status
+                        }
                       />
-                    )}
-                    {isAdmin && detail.auction.status === 'UPCOMING' && (
-                      <button
-                        className="btn btn-success"
-                        disabled={busy}
-                        onClick={() => {
-                          if (confirm('Start this auction now?'))
-                            void action(
-                              () =>
-                                api('/auctions/' + selected + '/start', 'POST'),
-                              'Auction is live.',
-                            );
-                        }}
-                      >
-                        Go live
-                      </button>
-                    )}
-                    {isAdmin && detail.auction.status !== 'CLOSED' && (
-                      <button
-                        className="btn btn-outline-danger"
-                        disabled={busy}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              'Close this auction now? Saved bid history will remain.',
-                            )
-                          )
-                            void action(
-                              () =>
-                                api('/auctions/' + selected + '/close', 'POST'),
-                              'Auction closed.',
-                            );
-                        }}
-                      >
-                        Close auction
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {detail.auction.banner && (
-                  <div className="alert alert-info">
-                    {detail.auction.banner}
-                  </div>
-                )}
-                <div className="auction-meta">
-                  <div>
-                    <span>STARTS</span>
-                    <strong>{date(detail.auction.starts_at)}</strong>
-                  </div>
-                  <div>
-                    <span>CLOSES</span>
-                    <strong>{date(detail.auction.ends_at)}</strong>
-                  </div>
-                  <div>
-                    <span>
-                      {detail.auction.status === 'UPCOMING'
-                        ? 'STARTS IN'
-                        : detail.auction.status === 'CLOSED'
-                          ? 'CLOSED AT'
-                          : 'TIME REMAINING'}
-                    </span>
-                    <strong>
-                      {detail.auction.status === 'CLOSED' ? (
-                        date(detail.auction.closed_at)
-                      ) : (
-                        <Countdown
-                          until={
-                            detail.auction.status === 'UPCOMING'
-                              ? detail.auction.starts_at
-                              : detail.auction.ends_at
-                          }
-                          now={now}
+                      {isAdmin && (
+                        <EventActions
+                          auction={detail.auction}
+                          includeEnter={false}
+                          busy={busy}
+                          onEnter={() => openAuction(detail.auction.id)}
+                          onEdit={() => setAuctionForm(detail)}
+                          onAdd={() => setOperationAuction(detail.auction)}
+                          onDone={afterWrite}
                         />
                       )}
-                    </strong>
+                      {isAdmin && detail.auction.status === 'UPCOMING' && (
+                        <button
+                          className="btn btn-success"
+                          disabled={busy}
+                          onClick={() => {
+                            if (confirm('Start this auction now?'))
+                              void action(
+                                () =>
+                                  api('/auctions/' + selected + '/start', 'POST'),
+                                'Auction is live.',
+                              );
+                          }}
+                        >
+                          Go live
+                        </button>
+                      )}
+                      {isAdmin && detail.auction.status !== 'CLOSED' && (
+                        <button
+                          className="btn btn-outline-danger"
+                          disabled={busy}
+                          onClick={() => {
+                            if (
+                              confirm(
+                                'Close this auction now? Saved bid history will remain.',
+                              )
+                            )
+                              void action(
+                                () =>
+                                  api('/auctions/' + selected + '/close', 'POST'),
+                                'Auction closed.',
+                              );
+                          }}
+                        >
+                          Close auction
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <span>INVENTORY</span>
-                    <strong>
-                      {detail.lots.length} vehicles ·{' '}
-                      {detail.lots.reduce((s, l) => s + l.bid_count, 0)} bids
-                    </strong>
+                  {detail.auction.banner && (
+                    <div className="alert alert-info">
+                      {detail.auction.banner}
+                    </div>
+                  )}
+                  <div className="auction-meta">
+                    <div>
+                      <span>STARTS</span>
+                      <strong>{date(detail.auction.starts_at)}</strong>
+                    </div>
+                    <div>
+                      <span>CLOSES</span>
+                      <strong>{date(detail.auction.ends_at)}</strong>
+                    </div>
+                    <div>
+                      <span>
+                        {detail.auction.status === 'UPCOMING'
+                          ? 'STARTS IN'
+                          : detail.auction.status === 'CLOSED'
+                            ? 'CLOSED AT'
+                            : 'TIME REMAINING'}
+                      </span>
+                      <strong>
+                        {detail.auction.status === 'CLOSED' ? (
+                          date(detail.auction.closed_at)
+                        ) : (
+                          <Countdown
+                            until={
+                              detail.auction.status === 'UPCOMING'
+                                ? detail.auction.starts_at
+                                : detail.auction.ends_at
+                            }
+                            now={now}
+                          />
+                        )}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>INVENTORY</span>
+                      <strong>
+                        {detail.lots.length} vehicles ·{' '}
+                        {detail.lots.reduce((s, l) => s + l.bid_count, 0)} bids
+                      </strong>
+                    </div>
                   </div>
-                </div>
+                </AuctionHero>
                 {isAdmin && (
                   <div className="staff-summary">
                     <div>
@@ -1149,6 +1289,7 @@ export default function App() {
                         setRefreshSeconds(Number(e.target.value))
                       }
                     >
+                      <option value={-1}>Auto</option>
                       <option value={0}>Manual</option>
                       <option value={10}>10 Sec</option>
                       <option value={20}>20 Sec</option>
@@ -1453,7 +1594,7 @@ export default function App() {
                                               id={l.id}
                                               user={user}
                                               auctions={auctions}
-                                              onSaved={refresh}
+                                              onSaved={afterWrite}
                                             />
                                             {l.status === 'OPEN' && (
                                               <button
@@ -2038,7 +2179,7 @@ export default function App() {
                                   onEnter={() => openAuction(a.id)}
                                   onEdit={() => void editAuction(a)}
                                   onAdd={() => setOperationAuction(a)}
-                                  onDone={refresh}
+                                  onDone={afterWrite}
                                 />
                               ) : (
                                 <button
@@ -2150,7 +2291,7 @@ export default function App() {
             );
             setUserForm(null);
             setNotice('User saved.');
-            await refresh();
+            await afterWrite();
           }}
         />
       )}
@@ -2158,7 +2299,7 @@ export default function App() {
         <AddVehicles
           auction={operationAuction}
           onClose={() => setOperationAuction(null)}
-          onSaved={refresh}
+          onSaved={afterWrite}
         />
       )}
       {entryTerms && (
@@ -2183,7 +2324,7 @@ export default function App() {
           user={statusUser}
           auctions={auctions}
           onClose={() => setStatusUser(null)}
-          onSaved={refresh}
+          onSaved={afterWrite}
         />
       )}
       {pendingBid && (
@@ -2212,7 +2353,7 @@ export default function App() {
         <AddVehicles
           auction={detail.auction}
           onClose={() => setAddingVehicles(false)}
-          onSaved={refresh}
+          onSaved={afterWrite}
         />
       )}
       {userDetails && (
@@ -2228,7 +2369,7 @@ export default function App() {
           admin={canManageEvents}
           initialEdit={editingVehicle}
           onClose={() => setVehicleDetails(null)}
-          onSaved={refresh}
+          onSaved={afterWrite}
         />
       )}
       {auctionForm && (
@@ -2270,7 +2411,7 @@ export default function App() {
             setNotice(
               'Auction saved. It will start automatically at its scheduled time.',
             );
-            await refresh();
+            await afterWrite();
           }}
         />
       )}

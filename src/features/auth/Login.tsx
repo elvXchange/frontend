@@ -1,64 +1,17 @@
 import { AuthInput } from '../../shared/AuthInput';
-import { BatchSchedule } from '../../features/imports/imports-ui';
-import {
-  VehicleCommercial,
-  WorkflowCreditBanner,
-} from '../../features/workflow/operations-ui';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
-import {
-  closedSearch,
-  closedFields,
-  archiveSince,
-} from '../../features/auctions/search';
-import {
-  WorkflowHub,
-  WorkflowLotButton,
-  ReferenceImages,
-  workflowSections,
-} from '../../features/workflow/workflow';
-import {
-  PublicAuctions,
-  EventActions,
-  VehicleThumbnail,
-  BidConfirmation,
-  AuctionEntry,
-  UserStatus,
-} from '../../features/auctions/layout';
+
+import { useRef, useState } from 'react';
+
+import { PublicAuctions } from '../../features/auctions/layout';
 
 import {
   api,
-  InventoryErrorReport,
   Brand,
   Field,
-  Badge,
   Modal,
-  Countdown,
-  rupees,
-  date,
-  paise,
-  localDate,
   type User,
-  type Lot,
-  type Auction,
-  type Bid,
-  type Detail,
 } from '../../shared/components/shared';
-import {
-  Profile,
-  ProfileFields,
-  CategoryChecks,
-  UserDetails,
-  VehicleDetails,
-  BuyerLots,
-  Registration,
-  FilePanel,
-  BlockList,
-  Participants,
-  AddVehicles,
-  BlockedPan,
-  LinkImages,
-} from '../../features/users/core';
+import { Registration } from '../../features/users/core';
 
 const demoStateContacts = [
   ['Andaman and Nicobar Islands', 'Aditya Roy'],
@@ -157,14 +110,17 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
                   inputRef={usernameRef}
                   className="form-control"
                   required
-                  maxLength={254} pattern=".*\S.*" autoComplete="username"
+                  maxLength={254}
+                  pattern=".*\S.*"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </Field>
               <Field label="Password">
                 <AuthInput
-                  type="password" revealable
+                  type="password"
+                  revealable
                   className="form-control"
                   required
                   maxLength={128}

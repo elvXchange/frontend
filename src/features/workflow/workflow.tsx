@@ -1,7 +1,9 @@
+import { useResourceEffect } from '../../shared/use-resource';
+import { resources } from '../../shared/api';
 import { apiUrl } from '../../shared/api';
 import { HistoricalImport } from '../imports/imports-ui';
 import { OperationsForms, ResultCorrection } from './operations-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { workflowSections } from './workflow-pages';
 export { workflowSections } from './workflow-pages';
 import {
@@ -134,7 +136,7 @@ export function WorkflowLotButton({
 function ResultEditor({
   id,
   user,
-  auctions,
+  auctions: initialAuctions,
   onClose,
   onSaved,
 }: {
@@ -148,10 +150,19 @@ function ResultEditor({
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false);
+  const [auctions, setAuctions] = useState(initialAuctions);
   const [action, setAction] = useState('APPROVED'),
     [remarks, setRemarks] = useState(''),
     [evidence, setEvidence] = useState<File | null>(null),
     [receipt, setReceipt] = useState('');
+  useResourceEffect<{ auctions: Auction[] }>(
+    ['COPY', 'MOVE'].includes(action) && user.role !== 'ACCOUNTS'
+      ? '/auctions'
+      : null,
+    (value) => setAuctions(value.auctions),
+    (e) => setError(e.message),
+    { interval: 0 },
+  );
   const [destination, setDestination] = useState(''),
     [start, setStart] = useState(localDate(new Date().toISOString())),
     [end, setEnd] = useState(
@@ -167,7 +178,10 @@ function ResultEditor({
     fop_url: '',
   });
   const load = async () => {
-    const value = await api<ResultDetail>(`/workflow/lots/${id}`);
+    const value = await resources.read<ResultDetail>(
+      `/workflow/lots/${id}`,
+      true,
+    );
     setData(value);
     setReceipt(value.lot.receipt_number || '');
     setPrice(String(value.lot.starting_price / 100));
@@ -182,9 +196,35 @@ function ResultEditor({
       fop_url: String(value.lot.metadata?.fop_url || ''),
     });
   };
-  useEffect(() => {
-    load().catch((e) => setError(e.message));
-  }, [id]);
+  const initialized = useRef('');
+  useResourceEffect<ResultDetail>(
+    `/workflow/lots/${id}`,
+    (value) => {
+      setData(value);
+      if (initialized.current !== id) {
+        initialized.current = id;
+        setReceipt(value.lot.receipt_number || '');
+        setPrice(String(value.lot.starting_price / 100));
+        setPolicy({
+          reserve: value.lot.reserve_price
+            ? String(value.lot.reserve_price / 100)
+            : '',
+          max_bids: String(value.lot.max_bids || 0),
+          show_start_price: value.lot.show_start_price !== false,
+          show_current_price: value.lot.show_current_price !== false,
+          valuation_url: String(value.lot.metadata?.valuation_url || ''),
+          fop_url: String(value.lot.metadata?.fop_url || ''),
+        });
+      }
+    },
+    (e) => setError(e.message),
+    {
+      reset: () => {
+        setData(null);
+        initialized.current = '';
+      },
+    },
+  );
   async function run(work: () => Promise<unknown>, message = 'Saved.') {
     setBusy(true);
     setError('');
@@ -201,21 +241,61 @@ function ResultEditor({
     }
   }
   const lot = data?.lot;
-  if (user.role === 'ACCOUNTS') return (
-    <Modal title="Payment and receipt" onClose={onClose}>
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      {lot && data ? <>
-        <PaymentEditor id={id} payment={data.payment} staff total={lot.current_bid || 0}
-          onSave={value => run(() => api('/workflow/lots/'+id+'/payment','PUT',value))} busy={busy} />
-        <form onSubmit={e => { e.preventDefault(); void run(() => api('/workflow/lots/'+id+'/receipt','PUT',{receipt_number:receipt, remarks})); }}>
-          <label>Receipt number<input required value={receipt} onChange={e=>setReceipt(e.target.value)} /></label>
-          <label>Remarks<input required minLength={3} value={remarks} onChange={e=>setRemarks(e.target.value)} /></label>
-          <button disabled={busy}>Save receipt</button>
-        </form>
-      </> : !error && <p>Loading payment...</p>}
-    </Modal>
-  );
+  if (user.role === 'ACCOUNTS')
+    return (
+      <Modal title="Payment and receipt" onClose={onClose}>
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {lot && data ? (
+          <>
+            <PaymentEditor
+              id={id}
+              payment={data.payment}
+              staff
+              total={lot.current_bid || 0}
+              onSave={(value) =>
+                run(() =>
+                  api('/workflow/lots/' + id + '/payment', 'PUT', value),
+                )
+              }
+              busy={busy}
+            />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(() =>
+                  api('/workflow/lots/' + id + '/receipt', 'PUT', {
+                    receipt_number: receipt,
+                    remarks,
+                  }),
+                );
+              }}
+            >
+              <label>
+                Receipt number
+                <input
+                  required
+                  value={receipt}
+                  onChange={(e) => setReceipt(e.target.value)}
+                />
+              </label>
+              <label>
+                Remarks
+                <input
+                  required
+                  minLength={3}
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                />
+              </label>
+              <button disabled={busy}>Save receipt</button>
+            </form>
+          </>
+        ) : (
+          !error && <p>Loading payment...</p>
+        )}
+      </Modal>
+    );
   return (
     <Modal
       title={
@@ -701,11 +781,17 @@ function ImageManager({ id, editable }: { id: string; editable: boolean }) {
       { id: string; name: string; kind: string }[]
     >([]),
     [error, setError] = useState('');
+  const [open, setOpen] = useState(false);
   const load = () =>
-    api<typeof files>(`/files?owner=lot&id=${id}`).then(setFiles);
-  useEffect(() => {
-    load().catch((e) => setError(e.message));
-  }, [id]);
+    resources
+      .read<typeof files>(`/files?owner=lot&id=${id}`, true)
+      .then(setFiles);
+  useResourceEffect<typeof files>(
+    open ? `/files?owner=lot&id=${id}` : null,
+    setFiles,
+    (e) => setError(e.message),
+    { reset: () => setFiles([]) },
+  );
   async function change(image: string, remove = false) {
     setError('');
     try {
@@ -719,7 +805,10 @@ function ImageManager({ id, editable }: { id: string; editable: boolean }) {
     }
   }
   return (
-    <details className="workflow-panel">
+    <details
+      className="workflow-panel"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary>Vehicle images</summary>
       {error && <p role="alert">{error}</p>}
       <div className="photo-grid">
@@ -727,8 +816,18 @@ function ImageManager({ id, editable }: { id: string; editable: boolean }) {
           .filter((f) => f.kind === 'IMAGE')
           .map((f) => (
             <div key={f.id}>
-              <a href={apiUrl(`/files/${f.id}`)} target="_blank" rel="noreferrer">
-                <img crossOrigin="use-credentials" src={apiUrl(`/files/${f.id}`)} alt={f.name} />
+              <a
+                href={apiUrl(`/files/${f.id}`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  crossOrigin="use-credentials"
+                  src={apiUrl(`/files/${f.id}`)}
+                  alt={f.name}
+                />
               </a>
               {editable && (
                 <div className="workflow-actions">
@@ -778,29 +877,18 @@ export function ReferenceImages({
     error?: string;
     results: { row: number; reference: string; ok: boolean; message: string }[];
   } | null>(null);
-  useEffect(() => {
-    if (!jobId) return;
-    let cancelled = false,
-      timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try {
-        const response = await api<NonNullable<typeof job>>(
-          '/workflow/image-jobs/' + jobId,
-        );
-        if (cancelled) return;
-        setJob(response);
-        if (['PENDING', 'RUNNING'].includes(response.status))
-          timer = setTimeout(() => void poll(), 1500);
-      } catch (e) {
-        if (!cancelled) setError((e as Error).message);
-      }
-    }
-    void poll();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [jobId]);
+  useResourceEffect<NonNullable<typeof job>>(
+    jobId ? '/workflow/image-jobs/' + jobId : null,
+    (value) => {
+      setJob(value);
+      setError('');
+    },
+    (e) => setError(e.message),
+    {
+      interval: !job || ['PENDING', 'RUNNING'].includes(job.status) ? 1500 : 0,
+      reset: () => setJob(null),
+    },
+  );
   return (
     <section className="workflow-panel">
       <h2>Link images by LAN / reference</h2>
@@ -874,7 +962,10 @@ export function ReferenceImages({
           <button disabled={busy} className="btn btn-success">
             Start image import
           </button>
-          <a className="btn btn-light" href={apiUrl('/workflow/image-link-template')}>
+          <a
+            className="btn btn-light"
+            href={apiUrl('/workflow/image-link-template')}
+          >
             Download Image Link Template
           </a>
         </div>
@@ -954,37 +1045,52 @@ export function WorkflowHub({
     [filter, setFilter] = useState('ALL'),
     [auction, setAuction] = useState(''),
     [query, setQuery] = useState('');
-  async function load() {
+  const needsLots = ['Results', 'Payment MIS', 'Bulk Operations'].includes(tab);
+  const needsFinance =
+    tab === 'RSD & Limits' &&
+    (user.role === 'BUYER' ||
+      user.role === 'ADMIN' ||
+      user.permissions?.includes('finance'));
+  const needsBuyers =
+    staff(user) && ['RSD & Limits', 'Bulk Operations'].includes(tab);
+  useResourceEffect<WorkflowLot[]>(
+    needsLots ? '/workflow/lots' : null,
+    setLots,
+    (e) => setError(e.message),
+    { reset: () => setLots([]) },
+  );
+  useResourceEffect<{ entries: Entry[]; balances: Balance[]; limits: Limit[] }>(
+    needsFinance ? '/workflow/finance' : null,
+    (value) => {
+      setEntries(value.entries);
+      setBalances(value.balances);
+      setLimits(value.limits);
+    },
+    (e) => setError(e.message),
+    {
+      reset: () => {
+        setEntries([]);
+        setBalances([]);
+        setLimits([]);
+      },
+    },
+  );
+  useResourceEffect<User[]>(
+    needsBuyers ? '/workflow/buyers' : null,
+    (value) => setUsers(value.filter((u) => u.role === 'BUYER')),
+    (e) => setError(e.message),
+    { reset: () => setUsers([]) },
+  );
+  const load = async () => {
     setError('');
-    try {
-      const [records, finance, buyers] = await Promise.all([
-        api<WorkflowLot[]>('/workflow/lots'),
-        user.role === 'BUYER' ||
-        user.role === 'ADMIN' ||
-        user.permissions?.includes('finance')
-          ? api<{
-              entries: Entry[];
-              balances: Balance[];
-              limits: Limit[];
-            }>('/workflow/finance')
-          : Promise.resolve({ entries: [], limits: [], balances: [] }),
-        staff(user) ? api<User[]>('/workflow/buyers') : Promise.resolve([]),
-      ]);
-      setLots(records);
-      setEntries(finance.entries);
-      setBalances(finance.balances);
-      setLimits(finance.limits);
-      setUsers(buyers.filter((u) => u.role === 'BUYER'));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, [user.id]);
+    resources.invalidate([
+      ...(needsLots ? ['/workflow/lots'] : []),
+      ...(needsFinance ? ['/workflow/finance'] : []),
+      ...(needsBuyers ? ['/workflow/buyers'] : []),
+    ]);
+  };
   const saved = async () => {
-    await load();
-    await onRefresh();
+    resources.refreshInvalidated();
   };
   const rows = lots.filter(
     (l) =>
@@ -1150,13 +1256,17 @@ export function WorkflowHub({
             <div className="workflow-actions">
               <a
                 className="btn btn-success"
-                href={apiUrl(`/workflow/report?kind=acr${auction ? '&auction=' + auction : ''}`)}
+                href={apiUrl(
+                  `/workflow/report?kind=acr${auction ? '&auction=' + auction : ''}`,
+                )}
               >
                 Download Insurance ACR
               </a>
               <a
                 className="btn btn-light"
-                href={apiUrl(`/workflow/report?kind=payment${auction ? '&auction=' + auction : ''}`)}
+                href={apiUrl(
+                  `/workflow/report?kind=payment${auction ? '&auction=' + auction : ''}`,
+                )}
               >
                 Payment MIS export
               </a>
@@ -1398,12 +1508,16 @@ function Notifications() {
     >([]),
     [error, setError] = useState('');
   const load = () =>
-    api<typeof rows>('/workflow/notifications')
+    resources
+      .read<typeof rows>('/workflow/notifications', true)
       .then(setRows)
       .catch((e) => setError(e.message));
-  useEffect(() => {
-    void load();
-  }, []);
+  useResourceEffect<typeof rows>(
+    '/workflow/notifications',
+    setRows,
+    (e) => setError(e.message),
+    { reset: () => setRows([]) },
+  );
   return (
     <div className="workflow-panel">
       <h2>Approval and quotation messages</h2>
@@ -1485,10 +1599,14 @@ function Insurers() {
     [notice, setNotice] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const load = () => api<Config[]>('/workflow/insurers').then(setSaved);
-  useEffect(() => {
-    load().catch((e) => setError(e.message));
-  }, []);
+  const load = () =>
+    resources.read<Config[]>('/workflow/insurers', true).then(setSaved);
+  useResourceEffect<Config[]>(
+    '/workflow/insurers',
+    setSaved,
+    (e) => setError(e.message),
+    { reset: () => setSaved([]) },
+  );
   function select(name: string) {
     const s = saved.find((s) => s.insurer === name);
     setInsurer(name);

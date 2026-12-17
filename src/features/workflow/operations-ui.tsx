@@ -1,3 +1,5 @@
+import { useResourceEffect } from '../../shared/use-resource';
+import { resources } from '../../shared/api';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -376,12 +378,10 @@ export function VehicleCommercial({ lot }: { lot: Lot }) {
 export function WorkflowCreditBanner({
   insurer,
   enforced,
-  revision,
   onCredit,
 }: {
   insurer: string;
   enforced: boolean;
-  revision?: string;
   onCredit?: (amount: number | null) => void;
 }) {
   const [finance, setFinance] = useState<{
@@ -393,19 +393,15 @@ export function WorkflowCreditBanner({
       balances?: { insurer: string; balance: number }[];
     } | null>(null),
     [error, setError] = useState('');
-  useEffect(() => {
-    let cancelled = false;
-    api<NonNullable<typeof finance>>('/workflow/finance')
-      .then((value) => {
-        if (!cancelled) { setFinance(value); setError(''); }
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [insurer, revision]);
+  useResourceEffect<NonNullable<typeof finance>>(
+    '/workflow/finance',
+    (value) => {
+      setFinance(value);
+      setError('');
+    },
+    (e) => setError(e.message),
+    { reset: () => setFinance(null) },
+  );
   const limit = finance?.limits.find(
       (l) => l.insurer.toLowerCase() === insurer.toLowerCase(),
     ),

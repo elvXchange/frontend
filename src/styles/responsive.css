@@ -1,3 +1,11 @@
+/* Hide scrollbar tracks throughout the app while retaining native scrolling. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 /* Shared layout bounds keep wide data inside its own scroll container. */
 #root,
 .workspace,

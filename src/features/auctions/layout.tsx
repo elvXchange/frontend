@@ -1,3 +1,5 @@
+import { useResourceEffect } from '../../shared/use-resource';
+import { resources } from '../../shared/api';
 import { apiUrl } from '../../shared/api';
 import { useEffect, useState } from 'react';
 import {
@@ -22,13 +24,12 @@ export function PublicAuctions({
   const [auctions, setAuctions] = useState<Auction[]>([]),
     [tab, setTab] = useState('LIVE'),
     [error, setError] = useState('');
-  useEffect(() => {
-    api<{ auctions: Auction[] }>('/public/auctions')
-      .then((r) => setAuctions(r.auctions))
-      .catch(() =>
-        setError('Auction preview could not load. You can still sign in.'),
-      );
-  }, []);
+  useResourceEffect<{ auctions: Auction[] }>(
+    '/public/auctions',
+    (r) => setAuctions(r.auctions),
+    () => setError('Auction preview could not load. You can still sign in.'),
+    { reset: () => setAuctions([]) },
+  );
   const rows = auctions.filter((a) => a.status === tab);
   return (
     <section id="auction-solution" className="content-card public-auctions">
@@ -348,7 +349,10 @@ export function VehicleThumbnail({
     >
       {lot.image_id ? (
         <img
-          crossOrigin="use-credentials" src={apiUrl(`/files/${lot.image_id}`)}
+          loading="lazy"
+          decoding="async"
+          crossOrigin="use-credentials"
+          src={apiUrl(`/files/${lot.image_id}`)}
           alt={`${lot.make} ${lot.model}`}
         />
       ) : (

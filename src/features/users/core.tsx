@@ -1,3 +1,5 @@
+import { useResourceEffect } from '../../shared/use-resource';
+import { resources } from '../../shared/api';
 import { registrationValue } from './registration-value';
 import { AuthInput } from '../../shared/AuthInput';
 import { apiUrl } from '../../shared/api';
@@ -82,11 +84,39 @@ export function ProfileFields({
           <Field key={key} label={label}>
             <AuthInput
               className="form-control"
-              inputMode={registration && ['alternate_phone', 'pin_code'].includes(key) ? 'numeric' : undefined}
-              pattern={{alternate_phone:registration ? '[6-9][0-9]{9}' : mobilePattern,pin_code:'[0-9]{6}',pan:'[A-Za-z]{5}[0-9]{4}[A-Za-z]',gst:'[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][A-Za-z0-9]'}[key as 'alternate_phone']}
-              maxLength={key === 'address' ? 2000 : key === 'pin_code' ? 6 : key === 'alternate_phone' ? 25 : 80}
+              inputMode={
+                registration && ['alternate_phone', 'pin_code'].includes(key)
+                  ? 'numeric'
+                  : undefined
+              }
+              pattern={
+                {
+                  alternate_phone: registration
+                    ? '[6-9][0-9]{9}'
+                    : mobilePattern,
+                  pin_code: '[0-9]{6}',
+                  pan: '[A-Za-z]{5}[0-9]{4}[A-Za-z]',
+                  gst: '[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][A-Za-z0-9]',
+                }[key as 'alternate_phone']
+              }
+              maxLength={
+                key === 'address'
+                  ? 2000
+                  : key === 'pin_code'
+                    ? 6
+                    : key === 'alternate_phone'
+                      ? 25
+                      : 80
+              }
               value={value[key] || ''}
-              onChange={(e) => onChange({ ...value, [key]: registration ? registrationValue(key, e.target.value, value[key]) : e.target.value })}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  [key]: registration
+                    ? registrationValue(key, e.target.value, value[key])
+                    : e.target.value,
+                })
+              }
             />
           </Field>
         ))}
@@ -140,8 +170,13 @@ export function Registration({ onClose }: { onClose: () => void }) {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (form.username.includes('@') && form.username.toLowerCase() !== form.email.toLowerCase()) {
-                  setError('A username containing @ must match your email address.');
+                if (
+                  form.username.includes('@') &&
+                  form.username.toLowerCase() !== form.email.toLowerCase()
+                ) {
+                  setError(
+                    'A username containing @ must match your email address.',
+                  );
                   return;
                 }
                 setBusy(true);
@@ -181,15 +216,43 @@ export function Registration({ onClose }: { onClose: () => void }) {
                               ? 'email'
                               : 'text'
                         }
-                        autoComplete={{username:'username',email:'email',phone:'tel',password:'new-password'}[k]}
+                        autoComplete={
+                          {
+                            username: 'username',
+                            email: 'email',
+                            phone: 'tel',
+                            password: 'new-password',
+                          }[k]
+                        }
                         inputMode={k === 'phone' ? 'numeric' : undefined}
-                        title={k === 'phone' ? 'Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9.' : k === 'username' ? 'Use 3 to 160 letters, numbers, or _.@+-.' : undefined}
-                        pattern={k === 'phone' ? '[6-9][0-9]{9}' : k === 'username' ? '[A-Za-z0-9_.@\\+\\-]{3,160}' : undefined}
+                        title={
+                          k === 'phone'
+                            ? 'Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9.'
+                            : k === 'username'
+                              ? 'Use 3 to 160 letters, numbers, or _.@+-.'
+                              : undefined
+                        }
+                        pattern={
+                          k === 'phone'
+                            ? '[6-9][0-9]{9}'
+                            : k === 'username'
+                              ? '[A-Za-z0-9_.@\\+\\-]{3,160}'
+                              : undefined
+                        }
                         minLength={k === 'password' ? 12 : undefined}
-                        maxLength={k === 'password' ? 128 : k === 'email' ? 254 : 160}
+                        maxLength={
+                          k === 'password' ? 128 : k === 'email' ? 254 : 160
+                        }
                         value={form[k as keyof typeof form]}
                         onChange={(e) =>
-                          setForm({ ...form, [k]: registrationValue(k, e.target.value, form[k as keyof typeof form]) })
+                          setForm({
+                            ...form,
+                            [k]: registrationValue(
+                              k,
+                              e.target.value,
+                              form[k as keyof typeof form],
+                            ),
+                          })
                         }
                       />
                     </Field>
@@ -209,8 +272,18 @@ export function Registration({ onClose }: { onClose: () => void }) {
                     className="form-control"
                     required
                     maxLength={160}
-                    pattern=".*\S.*" value={form.name}
-                    onChange={(e) => setForm({ ...form, name: registrationValue('name', e.target.value, form.name) })}
+                    pattern=".*\S.*"
+                    value={form.name}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        name: registrationValue(
+                          'name',
+                          e.target.value,
+                          form.name,
+                        ),
+                      })
+                    }
                   />
                 </Field>
                 <ProfileFields
@@ -297,9 +370,12 @@ export function FilePanel({
       setError((e as Error).message);
     }
   }
-  useEffect(() => {
-    void load();
-  }, [owner, id]);
+  useResourceEffect<typeof files>(
+    `/files?owner=${owner}&id=${id}`,
+    setFiles,
+    (e) => setError(e.message),
+    { reset: () => setFiles([]) },
+  );
   return (
     <div className="file-panel">
       <div className="photo-grid">
@@ -311,7 +387,13 @@ export function FilePanel({
               target="_blank"
               rel="noreferrer"
             >
-              <img crossOrigin="use-credentials" src={apiUrl(`/files/${f.id}`)} alt={f.name} />
+              <img
+                loading="lazy"
+                decoding="async"
+                crossOrigin="use-credentials"
+                src={apiUrl(`/files/${f.id}`)}
+                alt={f.name}
+              />
             </a>
           ) : (
             <a key={f.id} className="file-link" href={apiUrl(`/files/${f.id}`)}>
@@ -518,7 +600,9 @@ export function Profile({
             </button>
           </form>
         </details>
-        <FilePanel owner="user" id={user.id} editable />
+        {!['ACCOUNTS', 'BACKEND_OPERATIONS'].includes(user.role) && (
+          <FilePanel owner="user" id={user.id} editable />
+        )}
       </div>
     </>
   );
@@ -543,11 +627,9 @@ export function BlockList({
 }) {
   const [blocks, setBlocks] = useState<Block[]>([]),
     [error, setError] = useState('');
-  useEffect(() => {
-    api<Block[]>('/blocks')
-      .then(setBlocks)
-      .catch((e) => setError(e.message));
-  }, [mode]);
+  useResourceEffect<Block[]>('/blocks', setBlocks, (e) => setError(e.message), {
+    reset: () => setBlocks([]),
+  });
   return (
     <div className="content-card">
       <div className="table-toolbar">
@@ -607,9 +689,12 @@ export function BlockedPan() {
       setError((e as Error).message);
     }
   }
-  useEffect(() => {
-    void load();
-  }, []);
+  useResourceEffect<typeof rows>(
+    '/blocked-pan',
+    setRows,
+    (e) => setError(e.message),
+    { reset: () => setRows([]) },
+  );
   return (
     <div className="content-card profile-card">
       <h2 className="h5">Blocked PANs</h2>
@@ -758,9 +843,12 @@ export function UserDetails({
       setError((e as Error).message);
     }
   }
-  useEffect(() => {
-    void load();
-  }, [id]);
+  useResourceEffect<NonNullable<typeof data>>(
+    `/users/${id}/details`,
+    setData,
+    (e) => setError(e.message),
+    { reset: () => setData(null) },
+  );
   return (
     <Modal title="User details" onClose={onClose}>
       {error && (
@@ -949,11 +1037,12 @@ export function BuyerLots({
     >([]),
     [query, setQuery] = useState(''),
     [error, setError] = useState('');
-  useEffect(() => {
-    api<typeof lots>(`/buyer-lots?mode=${mode}`)
-      .then(setLots)
-      .catch((e) => setError(e.message));
-  }, [mode]);
+  useResourceEffect<typeof lots>(
+    `/buyer-lots?mode=${mode}`,
+    setLots,
+    (e) => setError(e.message),
+    { reset: () => setLots([]) },
+  );
   return (
     <>
       <div className="page-heading">
@@ -1292,11 +1381,12 @@ export function Participants({ id }: { id: string }) {
       }[]
     >([]),
     [error, setError] = useState('');
-  useEffect(() => {
-    api<typeof rows>(`/auctions/${id}/participants`)
-      .then(setRows)
-      .catch((e) => setError(e.message));
-  }, [id]);
+  useResourceEffect<typeof rows>(
+    `/auctions/${id}/participants`,
+    setRows,
+    (e) => setError(e.message),
+    { reset: () => setRows([]) },
+  );
   return (
     <div className="table-responsive">
       {error && <div className="alert alert-danger">{error}</div>}

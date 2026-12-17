@@ -1,9 +1,16 @@
+import { useResourceEffect } from '../../shared/use-resource';
+import { resources } from '../../shared/api';
 import { scheduleAuction } from '../auctions/schedule-auction';
 import { useState, useEffect } from 'react';
 import { AuctionForm } from '../auctions/AuctionForm';
 import { BlockedPan, LinkImages } from '../users/core';
 import { ReferenceImages, WorkflowHub } from './workflow';
-import { api, Modal, type Auction, type User } from '../../shared/components/shared';
+import {
+  api,
+  Modal,
+  type Auction,
+  type User,
+} from '../../shared/components/shared';
 
 export function OperationsPage({
   onScheduled,
@@ -18,9 +25,16 @@ export function OperationsPage({
 }) {
   const [notice, setNotice] = useState('');
   const [formKey, setFormKey] = useState(0);
-  if (page === 'Payment MIS' || page === 'RSD & Limits') return (
-    <WorkflowHub user={user} auctions={auctions} onRefresh={onScheduled} tab={page} onTabChange={() => {}} />
-  );
+  if (page === 'Payment MIS' || page === 'RSD & Limits')
+    return (
+      <WorkflowHub
+        user={user}
+        auctions={auctions}
+        onRefresh={onScheduled}
+        tab={page}
+        onTabChange={() => {}}
+      />
+    );
   return (
     <>
       <div className="page-heading">
@@ -58,7 +72,12 @@ export function OperationsPage({
               setNotice('');
             }}
             onSave={async (data, files) => {
-              if (!window.confirm('Schedule this auction with the displayed inventory and terms?')) return;
+              if (
+                !window.confirm(
+                  'Schedule this auction with the displayed inventory and terms?',
+                )
+              )
+                return;
               await scheduleAuction(data, files);
               setFormKey((key) => key + 1);
               setNotice('Auction scheduled.');
@@ -93,14 +112,15 @@ type CatalogRow = {
   detail: string;
   status: string;
 };
-function CatalogPage({page,editable}: {page:string;editable:boolean}) {
-  const [rows,setRows]=useState<CatalogRow[]>([]);
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{
-    let current=true;
-    api<CatalogRow[]>('/operations/catalog/'+page).then(data=>{if(current)setRows(data);}).catch(e=>{if(current)setError(e.message);});
-    return ()=>{current=false;};
-  },[page]);
+function CatalogPage({ page, editable }: { page: string; editable: boolean }) {
+  const [rows, setRows] = useState<CatalogRow[]>([]);
+  const [busy, setBusy] = useState(false);
+  useResourceEffect<CatalogRow[]>(
+    '/operations/catalog/' + page,
+    setRows,
+    (e) => setError(e.message),
+    { reset: () => setRows([]) },
+  );
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<CatalogRow | null>(null);
   const [error, setError] = useState('');
@@ -131,21 +151,23 @@ function CatalogPage({page,editable}: {page:string;editable:boolean}) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            {editable && <button
-              className="btn btn-success"
-              onClick={() => {
-                setError('');
-                setEditing({
-                  id: crypto.randomUUID(),
-                  name: '',
-                  code: '',
-                  detail: '',
-                  status: 'Active',
-                });
-              }}
-            >
-              + Add {singular}
-            </button>}
+            {editable && (
+              <button
+                className="btn btn-success"
+                onClick={() => {
+                  setError('');
+                  setEditing({
+                    id: crypto.randomUUID(),
+                    name: '',
+                    code: '',
+                    detail: '',
+                    status: 'Active',
+                  });
+                }}
+              >
+                + Add {singular}
+              </button>
+            )}
           </div>
         </div>
         <div className="table-responsive">
@@ -164,22 +186,23 @@ function CatalogPage({page,editable}: {page:string;editable:boolean}) {
                 <tr key={row.id}>
                   <td>
                     <strong>{row.name}</strong>
-
                   </td>
                   <td>{row.code || '—'}</td>
                   <td>{row.detail || '—'}</td>
                   <td>{row.status}</td>
-                  {editable && <td>
-                    <button
-                      className="btn btn-sm btn-outline-success"
-                      onClick={() => {
-                        setError('');
-                        setEditing({ ...row });
-                      }}
-                    >
-                      Edit
-                    </button>
-                  </td>}
+                  {editable && (
+                    <td>
+                      <button
+                        className="btn btn-sm btn-outline-success"
+                        onClick={() => {
+                          setError('');
+                          setEditing({ ...row });
+                        }}
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -210,10 +233,22 @@ function CatalogPage({page,editable}: {page:string;editable:boolean}) {
               }
               setBusy(true);
               try {
-                const saved=await api<CatalogRow>('/operations/catalog/'+page,rows.some(r=>r.id===editing.id)?'PUT':'POST',editing);
-                setRows(old=>[...old.filter(r=>r.id!==saved.id),saved].sort((a,b)=>a.name.localeCompare(b.name)));
+                const saved = await api<CatalogRow>(
+                  '/operations/catalog/' + page,
+                  rows.some((r) => r.id === editing.id) ? 'PUT' : 'POST',
+                  editing,
+                );
+                setRows((old) =>
+                  [...old.filter((r) => r.id !== saved.id), saved].sort(
+                    (a, b) => a.name.localeCompare(b.name),
+                  ),
+                );
                 setEditing(null);
-              } catch(e){setError((e as Error).message);} finally {setBusy(false);}
+              } catch (e) {
+                setError((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
             }}
           >
             <label>
@@ -277,7 +312,9 @@ function CatalogPage({page,editable}: {page:string;editable:boolean}) {
               >
                 Cancel
               </button>
-              <button disabled={busy} className="btn btn-success">Save</button>
+              <button disabled={busy} className="btn btn-success">
+                Save
+              </button>
             </div>
           </form>
         </Modal>
@@ -420,11 +457,18 @@ type CallingDraft = {
   sellers: string[];
 };
 function CallingMaster() {
-  const [data,setData]=useState<{users:User[];categories:string[];locations:string[];sellers:string[]}>({users:[],categories:[],locations:[],sellers:[]});
-  const [error,setError]=useState('');
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{let current=true;api<typeof data>('/operations/callers').then(value=>{if(current)setData(value);}).catch(e=>{if(current)setError(e.message);});return ()=>{current=false;};},[]);
-  const {users,locations,sellers,categories}=data;
+  const [data, setData] = useState<{
+    users: User[];
+    categories: string[];
+    locations: string[];
+    sellers: string[];
+  }>({ users: [], categories: [], locations: [], sellers: [] });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useResourceEffect<typeof data>('/operations/callers', setData, (e) =>
+    setError(e.message),
+  );
+  const { users, locations, sellers, categories } = data;
   const [operator, setOperator] = useState('');
   const [drafts, setDrafts] = useState<Record<string, CallingDraft>>({});
   const [notice, setNotice] = useState('');
@@ -439,10 +483,19 @@ function CallingMaster() {
       {error && <p role="alert">{error}</p>}
       <div className="content-card operations-calling-page">
         <form
-          onSubmit={async(e) => {
-            e.preventDefault();setBusy(true);setError('');setNotice('');
-            try {await api('/operations/callers/'+operator,'PUT',selected);setNotice('Calling assignment saved.');}
-            catch(e){setError((e as Error).message);}finally{setBusy(false);}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setError('');
+            setNotice('');
+            try {
+              await api('/operations/callers/' + operator, 'PUT', selected);
+              setNotice('Calling assignment saved.');
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
           }}
         >
           <div className="table-toolbar">
@@ -483,7 +536,7 @@ function CallingMaster() {
               <fieldset key={key} disabled={!operator}>
                 <legend>{label}</legend>
                 <div>
-                  {[...new Set([...values,...selected[key]])].map((v) => (
+                  {[...new Set([...values, ...selected[key]])].map((v) => (
                     <label key={v}>
                       <input
                         type="checkbox"
@@ -526,24 +579,123 @@ function CallingMaster() {
 }
 
 function ActivityLogs() {
-  const [filters,setFilters]=useState({q:'',from:'',to:'',action:''});
-  const [offset,setOffset]=useState(0);
-  type Row={id:string;created_at:string;operator:string;action:string;entity_id:string};
-  const [data,setData]=useState<{rows:Row[];more:boolean}>({rows:[],more:false});
-  const [error,setError]=useState('');
-  const [loading,setLoading]=useState(true);
-  useEffect(()=>{
-    let current=true;
-    setLoading(true);setError('');
-    const params=new URLSearchParams({offset:String(offset)});
-    for(const [key,value] of Object.entries(filters)) if(value)params.set(key,value);
-    api<typeof data>('/operations/activity?'+params).then(value=>{if(current)setData(value);}).catch(e=>{if(current)setError(e.message);}).finally(()=>{if(current)setLoading(false);});
-    return ()=>{current=false;};
-  },[filters,offset]);
-  return <div className="content-card"><div className="table-toolbar">
-    {(['q','from','to','action'] as const).map(key=><label key={key}>{{q:'Search activity',from:'From',to:'To',action:'Exact action'}[key]}
-    <input className="form-control" type={key==='from'||key==='to'?'date':'search'} value={filters[key]} onChange={e=>{setFilters({...filters,[key]:e.target.value});setOffset(0);}}/></label>)}</div>
-    {error?<p role="alert">{error}</p>:loading?<p>Loading activity?</p>:<div className="table-responsive"><table className="table"><thead><tr>{['Date / Time','Operator','Action','Record'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
-    {data.rows.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</td><td>{r.operator}</td><td>{r.action}</td><td>{r.entity_id}</td></tr>)}</tbody></table>{!data.rows.length && <p>No matching activity.</p>}</div>}
-    <div className="table-footer"><button disabled={loading||offset===0} onClick={()=>setOffset(offset-50)}>Previous</button><button disabled={loading||!!error||!data.more} onClick={()=>setOffset(offset+50)}>Next</button></div></div>;
+  const [filters, setFilters] = useState({
+    q: '',
+    from: '',
+    to: '',
+    action: '',
+  });
+  const [offset, setOffset] = useState(0);
+  type Row = {
+    id: string;
+    created_at: string;
+    operator: string;
+    action: string;
+    entity_id: string;
+  };
+  const [data, setData] = useState<{ rows: Row[]; more: boolean }>({
+    rows: [],
+    more: false,
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [applied, setApplied] = useState(filters);
+  useEffect(() => {
+    if (filters.q === applied.q && filters.action === applied.action) return;
+    const timer = setTimeout(() => {
+      setApplied(filters);
+      setOffset(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.q, filters.action, applied.q, applied.action]);
+  const params = new URLSearchParams({ offset: String(offset) });
+  for (const [key, value] of Object.entries({
+    ...applied,
+    from: filters.from,
+    to: filters.to,
+  }))
+    if (value) params.set(key, value);
+  const requestState = useResourceEffect<typeof data>(
+    '/operations/activity?' + params,
+    (value) => {
+      setData(value);
+      setError('');
+    },
+    (e) => setError(e.message),
+    { reset: () => setData({ rows: [], more: false }) },
+  );
+  useEffect(() => setLoading(requestState.loading), [requestState.loading]);
+  return (
+    <div className="content-card">
+      <div className="table-toolbar">
+        {(['q', 'from', 'to', 'action'] as const).map((key) => (
+          <label key={key}>
+            {
+              {
+                q: 'Search activity',
+                from: 'From',
+                to: 'To',
+                action: 'Exact action',
+              }[key]
+            }
+            <input
+              className="form-control"
+              type={key === 'from' || key === 'to' ? 'date' : 'search'}
+              value={filters[key]}
+              onChange={(e) => {
+                setFilters({ ...filters, [key]: e.target.value });
+                if (key === 'from' || key === 'to') setOffset(0);
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : loading ? (
+        <p>Loading activity?</p>
+      ) : (
+        <div className="table-responsive">
+          <table className="table">
+            <thead>
+              <tr>
+                {['Date / Time', 'Operator', 'Action', 'Record'].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    {new Date(r.created_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
+                    })}
+                  </td>
+                  <td>{r.operator}</td>
+                  <td>{r.action}</td>
+                  <td>{r.entity_id}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!data.rows.length && <p>No matching activity.</p>}
+        </div>
+      )}
+      <div className="table-footer">
+        <button
+          disabled={loading || offset === 0}
+          onClick={() => setOffset(offset - 50)}
+        >
+          Previous
+        </button>
+        <button
+          disabled={loading || !!error || !data.more}
+          onClick={() => setOffset(offset + 50)}
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
 }

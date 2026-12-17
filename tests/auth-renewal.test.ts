@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { api } from '../src/shared/api';
+import { api, resources } from '../src/shared/api';
+
+test.beforeEach(() => resources.clear());
 test('API calls default to relative URLs and include session cookies', async (t) => {
-  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+  const request = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({}),
+  );
   await api('/auctions');
   assert.equal(request.mock.calls[0].arguments[0], '/api/auctions');
   assert.equal(request.mock.calls[0].arguments[1]?.credentials, 'include');

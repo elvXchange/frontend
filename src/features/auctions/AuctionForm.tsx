@@ -1,64 +1,18 @@
 import { apiUrl } from '../../shared/api';
-import { BatchSchedule } from '../../features/imports/imports-ui';
-import {
-  VehicleCommercial,
-  WorkflowCreditBanner,
-} from '../../features/workflow/operations-ui';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
-import {
-  closedSearch,
-  closedFields,
-  archiveSince,
-} from '../../features/auctions/search';
-import {
-  WorkflowHub,
-  WorkflowLotButton,
-  ReferenceImages,
-  workflowSections,
-} from '../../features/workflow/workflow';
-import {
-  PublicAuctions,
-  EventActions,
-  VehicleThumbnail,
-  BidConfirmation,
-  AuctionEntry,
-  UserStatus,
-} from '../../features/auctions/layout';
+
+import { useState } from 'react';
 
 import {
   api,
   InventoryErrorReport,
-  Brand,
   Field,
-  Badge,
   Modal,
-  Countdown,
   rupees,
-  date,
   paise,
   localDate,
-  type User,
   type Lot,
-  type Auction,
-  type Bid,
   type Detail,
 } from '../../shared/components/shared';
-import {
-  Profile,
-  ProfileFields,
-  CategoryChecks,
-  UserDetails,
-  VehicleDetails,
-  BuyerLots,
-  Registration,
-  FilePanel,
-  BlockList,
-  Participants,
-  AddVehicles,
-  BlockedPan,
-  LinkImages,
-} from '../../features/users/core';
 
 type InventoryLot = Pick<
   Lot,

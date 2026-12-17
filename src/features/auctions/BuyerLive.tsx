@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { Countdown, date, type Auction } from '../../shared/components/shared';
 
 export function BuyerLive({
@@ -54,25 +54,33 @@ export function BuyerLive({
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
-  const live = auctions.filter((a) => a.status === 'LIVE');
-  const rows = live
-    .filter(
-      (a) =>
-        (!savedOnly || saved.includes(a.id)) &&
-        (!seller || a.insurer === seller) &&
-        (!location || a.location === location) &&
-        (category === 'All' || (a.category || '4W') === category) &&
-        [a.title, a.insurer, a.category, a.location]
-          .join(' ')
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-    )
-    .sort(
-      (a, b) =>
-        (sort === 'title'
-          ? a.title.localeCompare(b.title)
-          : Date.parse(a.ends_at) - Date.parse(b.ends_at)) * (desc ? -1 : 1),
-    );
+  const live = useMemo(
+    () => auctions.filter((a) => a.status === 'LIVE'),
+    [auctions],
+  );
+  const rows = useMemo(
+    () =>
+      live
+        .filter(
+          (a) =>
+            (!savedOnly || saved.includes(a.id)) &&
+            (!seller || a.insurer === seller) &&
+            (!location || a.location === location) &&
+            (category === 'All' || (a.category || '4W') === category) &&
+            [a.title, a.insurer, a.category, a.location]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+        )
+        .sort(
+          (a, b) =>
+            (sort === 'title'
+              ? a.title.localeCompare(b.title)
+              : Date.parse(a.ends_at) - Date.parse(b.ends_at)) *
+            (desc ? -1 : 1),
+        ),
+    [live, savedOnly, saved, seller, location, category, query, sort, desc],
+  );
   const pages = Math.max(1, Math.ceil(rows.length / size)),
     current = Math.min(page, pages),
     start = (current - 1) * size;
@@ -242,9 +250,17 @@ export function BuyerLive({
                     <td>
                       <span className="bl-location">
                         {!cards && (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                            strokeLinejoin="round" aria-hidden="true">
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                             <circle cx="12" cy="10" r="3" />
                           </svg>

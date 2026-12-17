@@ -1,3 +1,6 @@
+import { createResourceStore } from './resources';
+import { mutationResources } from './resource-changes';
+
 const configuredUrl = import.meta.env?.VITE_API_BASE_URL?.trim();
 export const apiBaseUrl = configuredUrl ? new URL(configuredUrl).origin : '';
 export function apiUrl(path: string) {
@@ -11,15 +14,35 @@ export function renewSession() {
   });
   return renewal;
 }
+export const resources = createResourceStore((path, signal) =>
+  request(path, 'GET', undefined, true, signal),
+);
+
 export async function api<T = unknown>(
   path: string,
   method = 'GET',
   body?: unknown,
+): Promise<T> {
+  if (method === 'GET') return resources.read<T>(path);
+  const value = await request<T>(path, method, body);
+  const affected = mutationResources(path);
+  if (affected.length) resources.invalidate(affected);
+  return value;
+}
+
+export async function request<T = unknown>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
   retry = true,
+  signal?: AbortSignal,
 ): Promise<T> {
   const form = body instanceof FormData;
   const controller = new AbortController(),
     timeout = setTimeout(() => controller.abort(), 15000);
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
+  if (signal?.aborted) controller.abort();
   try {
     const response = await fetch(apiUrl(path), {
       method,
@@ -37,7 +60,9 @@ export async function api<T = unknown>(
         path !== '/auth/refresh'
       ) {
         await renewSession();
-        return api<T>(path, method, body, false);
+        if (signal?.aborted)
+          throw new DOMException('Request cancelled.', 'AbortError');
+        return request<T>(path, method, body, false, signal);
       }
       if (
         response.status === 401 &&
@@ -45,12 +70,22 @@ export async function api<T = unknown>(
       )
         window.dispatchEvent(new Event('session-ended'));
       throw Object.assign(new Error(data.error || 'Request failed.'), {
+        status: response.status,
+        retryAfter: Math.max(
+          0,
+          Number(response.headers.get('Retry-After')) * 1000 ||
+            Date.parse(response.headers.get('Retry-After') || '') -
+              Date.now() ||
+            0,
+        ),
         reportBase64:
           typeof data.reportBase64 === 'string' ? data.reportBase64 : undefined,
       });
     }
     return data as T;
   } catch (e) {
+    if (signal?.aborted)
+      throw new DOMException('Request cancelled.', 'AbortError');
     if (e instanceof DOMException && e.name === 'AbortError')
       throw new Error(
         'Request timed out. Refresh to check the result before retrying.',
@@ -58,5 +93,6 @@ export async function api<T = unknown>(
     throw e;
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
   }
 }
